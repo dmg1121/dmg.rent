@@ -951,6 +951,34 @@
    "stoc": [
     "EQ-143"
    ]
+  },
+  {
+   "id": "dji-high-bright-monitor",
+   "cat": "monitoare",
+   "price": 50,
+   "img": "img/p/dji-high-bright-1.jpg",
+   "imgs": [
+    "img/p/dji-high-bright-2.jpg",
+    "img/p/dji-high-bright-3.jpg"
+   ],
+   "name": "DJI High-Bright Remote Monitor",
+   "specs": [
+    "7\""
+   ],
+   "contents": [
+    {
+     "title": "Kit",
+     "list": [
+      "DJI High-Bright Remote Monitor",
+      "Handgrips",
+      "V-mount plate",
+      "SDI plate"
+     ]
+    }
+   ],
+   "stoc": [
+    "EQ-033"
+   ]
   }
  ]
 }
