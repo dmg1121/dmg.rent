@@ -50,7 +50,7 @@
    "id": "ronin-4d-advanced-1",
    "cat": "kituri",
    "price": 250,
-   "img": "img/p/ronin-4d-advanced-1.png",
+   "img": "img/p/ronin-4d-advanced-flex-1.jpg",
    "name": "Advanced Kit DJI Ronin 4D #1",
    "specs": [
     "8K",
@@ -107,6 +107,10 @@
    ],
    "stoc": [
     "KIT-1"
+   ],
+   "imgs": [
+    "img/p/ronin-4d-advanced-flex-2.jpg",
+    "img/p/ronin-4d-advanced-1.png"
    ]
   },
   {
