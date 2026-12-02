@@ -895,6 +895,38 @@
    "stoc": [
     "KIT-3"
    ]
+  },
+  {
+   "id": "rucsac-ronin-4d",
+   "cat": "suport",
+   "price": 5,
+   "img": "img/p/rucsac-ronin-4d.jpg",
+   "name": "Rucsac DJI Ronin 4D Flex",
+   "specs": [],
+   "contents": [
+    {
+     "title": "Kit",
+     "list": [
+      "Rucsac cu quick release board",
+      "Pentru corp și lentilă separate (Ronin 4D Flex)"
+     ]
+    }
+   ],
+   "stoc": [
+    "EQ-141"
+   ]
+  },
+  {
+   "id": "filtru-prism-fx",
+   "cat": "filtre",
+   "price": 5,
+   "img": "img/p/filtru-prism-fx.jpg",
+   "name": "Filtru prism FX de mână",
+   "specs": [],
+   "contents": [],
+   "stoc": [
+    "EQ-142"
+   ]
   }
  ]
 }
