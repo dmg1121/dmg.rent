@@ -119,7 +119,7 @@
    "id": "ronin-4d-2",
    "cat": "kituri",
    "price": 175,
-   "img": "img/p/ronin-4d-2.png",
+   "img": "img/p/ronin-4d-2-dji.jpg",
    "name": "Kit DJI Ronin 4D #2",
    "specs": [
     "8K",
@@ -158,6 +158,9 @@
    ],
    "stoc": [
     "KIT-2"
+   ],
+   "imgs": [
+    "img/p/ronin-4d-2.png"
    ]
   },
   {
