@@ -492,7 +492,7 @@
    "id": "kit-alexa-mini-lf",
    "cat": "kituri",
    "price": 500,
-   "img": "img/p/kit-alexa-mini-lf.jpg",
+   "img": "img/p/kit-alexa-mini-lf-set.jpg",
    "name": "Kit ARRI Alexa Mini LF Production",
    "specs": [],
    "contents": [
@@ -509,6 +509,9 @@
    ],
    "stoc": [
     "EQ-128"
+   ],
+   "imgs": [
+    "img/p/kit-alexa-mini-lf.jpg"
    ]
   },
   {
