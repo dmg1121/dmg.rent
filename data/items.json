@@ -697,8 +697,8 @@
    "id": "proaim-carucior",
    "cat": "transport",
    "price": 10,
-   "img": "",
-   "name": "Cărucior ProAim",
+   "img": "img/p/proaim-victor-pro.jpg",
+   "name": "Cărucior ProAim Victor Pro",
    "specs": [],
    "contents": [],
    "stoc": [
