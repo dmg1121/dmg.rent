@@ -658,12 +658,15 @@
    "id": "tilta-ring-grip",
    "cat": "suport",
    "price": 10,
-   "img": "img/p/tilta-ring-grip.png",
+   "img": "img/p/tilta-ring-grip-2.jpg",
    "name": "Tilta Ring Grip",
    "specs": [],
    "contents": [],
    "stoc": [
     "EQ-121"
+   ],
+   "imgs": [
+    "img/p/tilta-ring-grip.png"
    ]
   },
   {
