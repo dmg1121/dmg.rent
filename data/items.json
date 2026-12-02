@@ -379,13 +379,35 @@
    ]
   },
   {
-   "id": "dzo-kipoon-filter",
+   "id": "dzo-koop-filter",
    "cat": "filtre",
    "price": 15,
-   "img": "",
-   "name": "DZO Kipoon filter system",
-   "specs": [],
-   "contents": [],
+   "img": "img/p/dzo-koop-filter.jpg",
+   "name": "DZOFilm Koop rear filter system (Standard + Artistic)",
+   "specs": [
+    "PL mount"
+   ],
+   "contents": [
+    {
+     "title": "Standard set",
+     "list": [
+      "UV L365",
+      "ND4",
+      "ND8",
+      "ND16",
+      "4 x magnetic mount"
+     ]
+    },
+    {
+     "title": "Artistic set",
+     "list": [
+      "Custom bokeh",
+      "1/4 Black Mist",
+      "Blue Streak",
+      "3 x magnetic mount"
+     ]
+    }
+   ],
    "stoc": [
     "EQ-050"
    ]
@@ -553,7 +575,7 @@
    "id": "dji-transmission-antene",
    "cat": "monitoare",
    "price": 30,
-   "img": "",
+   "img": "img/p/dji-transmission-antene.png",
    "name": "DJI Transmission High-Gain Antenna set (8 buc.)",
    "specs": [],
    "contents": [],
@@ -566,8 +588,8 @@
    "id": "dji-cable-hub",
    "cat": "monitoare",
    "price": 5,
-   "img": "",
-   "name": "DJI Cable Hub",
+   "img": "img/p/dji-cable-hub.png",
+   "name": "DJI LiDAR Range Finder (RS) to DJI Transmission Cable Hub",
    "specs": [],
    "contents": [],
    "stoc": [
