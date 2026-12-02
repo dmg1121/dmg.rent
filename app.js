@@ -51,6 +51,8 @@ const spans = id => busyOf(id).map(([a, b]) => a === b ? fmt(a) : `${fmt(a)} - $
 const photo = (it, big) => `<div class="ph${big ? ' big' : ''}">${clash(it.id, today(), today()) ? `<em class="busy">${t('busy_today')}</em>` : ''}${it.img
   ? `<img src="/${esc(it.img)}" alt="${esc(tr(it.name))}"${big ? '' : ' loading="lazy"'}>`
   : `${ICON[it.cat] || ICON._}<span>${t('no_photo')}</span>`}</div>`;
+// extra photos (items.json `imgs`): thumbnails under the big photo; a click swaps the big one
+const thumbs = it => it.img && it.imgs?.length ? `<div class="thumbs">${[it.img, ...it.imgs].map((src, k) => `<button type="button" aria-pressed="${!k}" aria-label="${t('photo')} ${k + 1}" onclick="const g=this.closest('.gal');g.querySelector('.ph img').src='/${esc(src)}';g.querySelectorAll('.thumbs button').forEach(b=>b.setAttribute('aria-pressed',b===this))"><img src="/${esc(src)}" alt="" loading="lazy"></button>`).join('')}</div>` : '';
 // lens mounts named in the specs ("Sony E mount", "DX / PL / E mount"), for the mount filter
 const mounts = it => [...new Set(((it.specs || []).find(x => /mount/i.test(x)) || '').match(/\b(E|PL|DX|EF|RF|LPL)\b/g) || [])];
 console.assert(mounts({ specs: ['8K', 'DX / PL / E mount'] }).join() === 'DX,PL,E' && mounts({ specs: ['Sony E mount'] }).join() === 'E');
@@ -123,7 +125,7 @@ function detail() {
   const catName = DATA.categories.find(c => c.id === it.cat)?.name || '';
   main.innerHTML = `<nav class="crumb"><a href="${home()}">${t('catalog')}</a> / <a href="${catURL(it.cat)}">${esc(tr(catName))}</a></nav>
   <div class="detail">
-    ${photo(it, true)}
+    <div class="gal">${photo(it, true)}${thumbs(it)}</div>
     <div class="info">
       <h1>${esc(document.querySelector('h1')?.textContent || tr(it.name))}</h1>
       ${it.specs?.length ? `<ul class="tags">${it.specs.map(s => `<li>${esc(tr(s))}</li>`).join('')}</ul>` : ''}

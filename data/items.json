@@ -428,7 +428,7 @@
    "id": "kit-fx5",
    "cat": "kituri",
    "price": 100,
-   "img": "img/p/kit-fx5.png",
+   "img": "img/p/kit-fx5.jpg",
    "name": "Kit Sony FX5",
    "specs": [],
    "contents": [
@@ -436,7 +436,7 @@
      "title": "Kit",
      "list": [
       "Sony FX5",
-      "SmallRig cage pro",
+      "SmallRig HawkLock Advanced Cage Kit (dual rod 15mm)",
       "3 x baterii",
       "2 x CFast B 240GB",
       "Încărcător",
@@ -447,6 +447,9 @@
    ],
    "stoc": [
     "EQ-084"
+   ],
+   "imgs": [
+    "img/p/kit-fx5-smallrig-cage.jpg"
    ]
   },
   {
@@ -514,7 +517,7 @@
    "cat": "kituri",
    "price": 30,
    "img": "img/p/osmo-360-2.png",
-   "name": "Kit DJI Osmo 360 II",
+   "name": "Kit DJI Osmo 360 II Creator Bundle",
    "specs": [],
    "contents": [],
    "stoc": [
