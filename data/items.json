@@ -193,7 +193,7 @@
    "id": "thypoch-simera-c",
    "cat": "lentile",
    "price": 75,
-   "img": "img/p/thypoch-simera-c.jpg",
+   "img": "img/p/thypoch-simera-c-set.jpg",
    "name": "Thypoch Simera C kit",
    "specs": [
     "Sony E mount"
@@ -212,6 +212,9 @@
    ],
    "stoc": [
     "EQ-042"
+   ],
+   "imgs": [
+    "img/p/thypoch-simera-c.jpg"
    ]
   },
   {
