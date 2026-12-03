@@ -51,7 +51,7 @@
    "cat": "kituri",
    "price": 250,
    "img": "img/p/ronin-4d-advanced-flex-1.jpg",
-   "name": "Advanced Kit DJI Ronin 4D #1",
+   "name": "DJI Ronin 4D 8K Advanced",
    "specs": [
     "8K",
     "DX / PL / E mount"
@@ -113,14 +113,15 @@
    "imgs": [
     "img/p/ronin-4d-advanced-flex-2.jpg",
     "img/p/ronin-4d-advanced-1.png"
-   ]
+   ],
+   "slug": "advanced-kit-dji-ronin-4d-1"
   },
   {
    "id": "ronin-4d-2",
    "cat": "kituri",
    "price": 175,
    "img": "img/p/ronin-4d-2-dji.jpg",
-   "name": "Kit DJI Ronin 4D #2",
+   "name": "DJI Ronin 4D 8K Intermediate",
    "specs": [
     "8K",
     "DX / PL / E mount"
@@ -161,7 +162,8 @@
    ],
    "imgs": [
     "img/p/ronin-4d-2.png"
-   ]
+   ],
+   "slug": "kit-dji-ronin-4d-2"
   },
   {
    "id": "blazar-anamorphic-b",

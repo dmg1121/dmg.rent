@@ -5,7 +5,7 @@ const LANGS = { ro: 'Română', en: 'English', de: 'Deutsch', fr: 'Français', i
 
 const I18N = {
   ro: {
-    meta_title: 'dmg.rent | Închiriere echipamente video, București', meta_desc: 'Închiriere camere DJI Ronin 4D, Sony FX3 și FX5, ARRI Alexa Mini LF, lentile cinema, lumini și accesorii în București. Prețuri pe zi, fără TVA.',
+    meta_title: 'dmg.rent | Închiriere echipamente video, București', meta_desc: 'Închiriere camere DJI Ronin 4D 8K, Sony FX3 și FX5, ARRI Alexa Mini LF, lentile cinema, lumini și accesorii în București. Prețuri pe zi, fără TVA.',
     hero_h: 'Închiriere echipamente video', hero_p: 'Alege echipamentele, adaugă-le în coș și trimite cererea pe WhatsApp sau e-mail. Prețuri pe zi, fără TVA.',
     search_ph: 'Caută: Ronin, 50mm, PL mount…', search: 'Caută echipamente', cats: 'Categorii', all: 'Toate', none: 'Nimic găsit. Încearcă alt cuvânt.',
     per_day: '/ zi', no_vat: 'fără TVA', cart: 'Coș', add: 'Adaugă în coș', in_cart: 'În coș', view_cart: 'Vezi coșul',
@@ -22,7 +22,7 @@ const I18N = {
     msg_hello: 'Bună ziua, aș dori o ofertă de închiriere (dmg.rent):', msg_note: 'Detalii', subject: 'Cerere ofertă dmg.rent', pc: 'buc.', sort: 'Sortează', sort_rec: 'Recomandate', sort_up: 'Preț crescător', sort_down: 'Preț descrescător', sort_az: 'Nume A-Z', mount: 'Montură', mount_all: 'Orice montură', free_today: 'Liber azi', lang: 'Limba',
   },
   en: {
-    meta_title: 'dmg.rent | Camera and film equipment rental, Bucharest', meta_desc: 'Rent DJI Ronin 4D, Sony FX3 and FX5, ARRI Alexa Mini LF, cinema lenses, lights and accessories in Bucharest, Romania. Daily prices, excluding VAT.',
+    meta_title: 'dmg.rent | Camera and film equipment rental, Bucharest', meta_desc: 'Rent DJI Ronin 4D 8K, Sony FX3 and FX5, ARRI Alexa Mini LF, cinema lenses, lights and accessories in Bucharest, Romania. Daily prices, excluding VAT.',
     hero_h: 'Film equipment rental', hero_p: 'Pick your gear, add it to the cart and send the request on WhatsApp or by e-mail. Daily prices, excluding VAT.',
     search_ph: 'Search: Ronin, 50mm, PL mount…', search: 'Search equipment', cats: 'Categories', all: 'All', none: 'Nothing found. Try another word.',
     per_day: '/ day', no_vat: 'excl. VAT', cart: 'Cart', add: 'Add to cart', in_cart: 'In cart', view_cart: 'View cart',
@@ -39,7 +39,7 @@ const I18N = {
     msg_hello: 'Hello, I would like a rental quote (dmg.rent):', msg_note: 'Details', subject: 'Rental request dmg.rent', pc: 'pcs', sort: 'Sort', sort_rec: 'Recommended', sort_up: 'Price: low to high', sort_down: 'Price: high to low', sort_az: 'Name A-Z', mount: 'Mount', mount_all: 'Any mount', free_today: 'Free today', lang: 'Language',
   },
   de: {
-    meta_title: 'dmg.rent | Kamera- und Filmequipment mieten, Bukarest', meta_desc: 'DJI Ronin 4D, Sony FX3 und FX5, ARRI Alexa Mini LF, Cine-Objektive, Licht und Zubehör in Bukarest mieten. Tagespreise ohne MwSt.',
+    meta_title: 'dmg.rent | Kamera- und Filmequipment mieten, Bukarest', meta_desc: 'DJI Ronin 4D 8K, Sony FX3 und FX5, ARRI Alexa Mini LF, Cine-Objektive, Licht und Zubehör in Bukarest mieten. Tagespreise ohne MwSt.',
     hero_h: 'Filmequipment mieten', hero_p: 'Equipment auswählen, in den Warenkorb legen und die Anfrage per WhatsApp oder E-Mail senden. Tagespreise ohne MwSt.',
     search_ph: 'Suche: Ronin, 50mm, PL mount…', search: 'Equipment suchen', cats: 'Kategorien', all: 'Alle', none: 'Nichts gefunden. Versuch ein anderes Wort.',
     per_day: '/ Tag', no_vat: 'ohne MwSt.', cart: 'Warenkorb', add: 'In den Warenkorb', in_cart: 'Im Warenkorb', view_cart: 'Zum Warenkorb',
@@ -56,7 +56,7 @@ const I18N = {
     msg_hello: 'Hallo, ich hätte gern ein Mietangebot (dmg.rent):', msg_note: 'Details', subject: 'Mietanfrage dmg.rent', pc: 'Stk.', sort: 'Sortieren', sort_rec: 'Empfohlen', sort_up: 'Preis aufsteigend', sort_down: 'Preis absteigend', sort_az: 'Name A-Z', mount: 'Bajonett', mount_all: 'Alle Bajonette', free_today: 'Heute frei', lang: 'Sprache',
   },
   fr: {
-    meta_title: 'dmg.rent | Location de matériel vidéo, Bucarest', meta_desc: 'Location DJI Ronin 4D, Sony FX3 et FX5, ARRI Alexa Mini LF, objectifs cinéma, lumières et accessoires à Bucarest. Prix par jour, hors TVA.',
+    meta_title: 'dmg.rent | Location de matériel vidéo, Bucarest', meta_desc: 'Location DJI Ronin 4D 8K, Sony FX3 et FX5, ARRI Alexa Mini LF, objectifs cinéma, lumières et accessoires à Bucarest. Prix par jour, hors TVA.',
     hero_h: 'Location de matériel vidéo', hero_p: 'Choisissez le matériel, ajoutez-le au panier et envoyez la demande par WhatsApp ou par e-mail. Prix par jour, hors TVA.',
     search_ph: 'Rechercher : Ronin, 50mm, PL mount…', search: 'Rechercher du matériel', cats: 'Catégories', all: 'Tout', none: 'Aucun résultat. Essayez un autre mot.',
     per_day: '/ jour', no_vat: 'HT', cart: 'Panier', add: 'Ajouter au panier', in_cart: 'Dans le panier', view_cart: 'Voir le panier',
@@ -73,7 +73,7 @@ const I18N = {
     msg_hello: 'Bonjour, je souhaiterais un devis de location (dmg.rent) :', msg_note: 'Détails', subject: 'Demande de location dmg.rent', pc: 'pcs', sort: 'Trier', sort_rec: 'Recommandés', sort_up: 'Prix croissant', sort_down: 'Prix décroissant', sort_az: 'Nom A-Z', mount: 'Monture', mount_all: 'Toutes montures', free_today: 'Libre aujourd’hui', lang: 'Langue',
   },
   it: {
-    meta_title: 'dmg.rent | Noleggio attrezzatura video, Bucarest', meta_desc: 'Noleggio DJI Ronin 4D, Sony FX3 e FX5, ARRI Alexa Mini LF, obiettivi cinema, luci e accessori a Bucarest. Prezzi al giorno, IVA esclusa.',
+    meta_title: 'dmg.rent | Noleggio attrezzatura video, Bucarest', meta_desc: 'Noleggio DJI Ronin 4D 8K, Sony FX3 e FX5, ARRI Alexa Mini LF, obiettivi cinema, luci e accessori a Bucarest. Prezzi al giorno, IVA esclusa.',
     hero_h: 'Noleggio attrezzatura video', hero_p: 'Scegli l’attrezzatura, aggiungila al carrello e invia la richiesta su WhatsApp o via e-mail. Prezzi al giorno, IVA esclusa.',
     search_ph: 'Cerca: Ronin, 50mm, PL mount…', search: 'Cerca attrezzatura', cats: 'Categorie', all: 'Tutto', none: 'Nessun risultato. Prova un’altra parola.',
     per_day: '/ giorno', no_vat: 'IVA esclusa', cart: 'Carrello', add: 'Aggiungi al carrello', in_cart: 'Nel carrello', view_cart: 'Vedi il carrello',
@@ -90,7 +90,7 @@ const I18N = {
     msg_hello: 'Buongiorno, vorrei un preventivo di noleggio (dmg.rent):', msg_note: 'Dettagli', subject: 'Richiesta noleggio dmg.rent', pc: 'pz.', sort: 'Ordina', sort_rec: 'Consigliati', sort_up: 'Prezzo crescente', sort_down: 'Prezzo decrescente', sort_az: 'Nome A-Z', mount: 'Innesto', mount_all: 'Qualsiasi innesto', free_today: 'Libero oggi', lang: 'Lingua',
   },
   hu: {
-    meta_title: 'dmg.rent | Filmes és videós eszközbérlés, Bukarest', meta_desc: 'DJI Ronin 4D, Sony FX3 és FX5, ARRI Alexa Mini LF, filmes objektívek, lámpák és kiegészítők bérlése Bukarestben. Napi árak, ÁFA nélkül.',
+    meta_title: 'dmg.rent | Filmes és videós eszközbérlés, Bukarest', meta_desc: 'DJI Ronin 4D 8K, Sony FX3 és FX5, ARRI Alexa Mini LF, filmes objektívek, lámpák és kiegészítők bérlése Bukarestben. Napi árak, ÁFA nélkül.',
     hero_h: 'Filmes eszközbérlés', hero_p: 'Válaszd ki az eszközöket, tedd a kosárba, és küldd el az ajánlatkérést WhatsAppon vagy e-mailben. Napi árak, ÁFA nélkül.',
     search_ph: 'Keresés: Ronin, 50mm, PL mount…', search: 'Eszközök keresése', cats: 'Kategóriák', all: 'Összes', none: 'Nincs találat. Próbálj másik szót.',
     per_day: '/ nap', no_vat: 'ÁFA nélkül', cart: 'Kosár', add: 'Kosárba', in_cart: 'A kosárban', view_cart: 'Kosár megtekintése',
@@ -107,7 +107,7 @@ const I18N = {
     msg_hello: 'Jó napot, bérlési ajánlatot szeretnék kérni (dmg.rent):', msg_note: 'Részletek', subject: 'Bérlési ajánlatkérés dmg.rent', pc: 'db', sort: 'Rendezés', sort_rec: 'Ajánlott', sort_up: 'Ár szerint növekvő', sort_down: 'Ár szerint csökkenő', sort_az: 'Név A-Z', mount: 'Bajonett', mount_all: 'Bármely bajonett', free_today: 'Ma szabad', lang: 'Nyelv',
   },
   ru: {
-    meta_title: 'dmg.rent | Аренда кино- и видеотехники, Бухарест', meta_desc: 'Аренда DJI Ronin 4D, Sony FX3 и FX5, ARRI Alexa Mini LF, кинообъективов, света и аксессуаров в Бухаресте. Цены за день, без НДС.',
+    meta_title: 'dmg.rent | Аренда кино- и видеотехники, Бухарест', meta_desc: 'Аренда DJI Ronin 4D 8K, Sony FX3 и FX5, ARRI Alexa Mini LF, кинообъективов, света и аксессуаров в Бухаресте. Цены за день, без НДС.',
     hero_h: 'Аренда видеотехники', hero_p: 'Выберите технику, добавьте в корзину и отправьте запрос в WhatsApp или по электронной почте. Цены за день, без НДС.',
     search_ph: 'Поиск: Ronin, 50mm, PL mount…', search: 'Поиск техники', cats: 'Категории', all: 'Все', none: 'Ничего не найдено. Попробуйте другое слово.',
     per_day: '/ день', no_vat: 'без НДС', cart: 'Корзина', add: 'В корзину', in_cart: 'В корзине', view_cart: 'Открыть корзину',
@@ -124,7 +124,7 @@ const I18N = {
     msg_hello: 'Здравствуйте, хочу получить предложение по аренде (dmg.rent):', msg_note: 'Подробности', subject: 'Запрос на аренду dmg.rent', pc: 'шт.', sort: 'Сортировка', sort_rec: 'Рекомендуемые', sort_up: 'Сначала дешевле', sort_down: 'Сначала дороже', sort_az: 'По названию', mount: 'Байонет', mount_all: 'Любой байонет', free_today: 'Свободно сегодня', lang: 'Язык',
   },
   zh: {
-    meta_title: 'dmg.rent | 布加勒斯特影视器材租赁', meta_desc: '在布加勒斯特租赁 DJI Ronin 4D、Sony FX3 和 FX5、ARRI Alexa Mini LF、电影镜头、灯光及配件。按天计价，不含增值税。',
+    meta_title: 'dmg.rent | 布加勒斯特影视器材租赁', meta_desc: '在布加勒斯特租赁 DJI Ronin 4D 8K、Sony FX3 和 FX5、ARRI Alexa Mini LF、电影镜头、灯光及配件。按天计价，不含增值税。',
     hero_h: '影视器材租赁', hero_p: '选择器材，加入购物车，通过 WhatsApp 或电子邮件发送询价。按天计价，不含增值税。',
     search_ph: '搜索：Ronin、50mm、PL mount…', search: '搜索器材', cats: '分类', all: '全部', none: '没有找到结果，请换个关键词。',
     per_day: '/ 天', no_vat: '不含增值税', cart: '购物车', add: '加入购物车', in_cart: '已在购物车', view_cart: '查看购物车',

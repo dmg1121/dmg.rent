@@ -24,7 +24,7 @@ console.assert(I18N.en && (L !== 'en' || tr('Trepied Tilta CT12 cu cap fluid') =
 // ---- URLs, same rules as seo.py
 const slug = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const home = (l = L) => l === 'ro' ? '/' : `/${l}/`;
-const itemURL = (it, l = L) => `${home(l)}${SEG[l]}/${slug(it.name)}/`;
+const itemURL = (it, l = L) => `${home(l)}${SEG[l]}/${it.slug || slug(it.name)}/`;  // it.slug keeps a renamed product's URL (same in seo.py)
 const catURL = (c, l = L) => `${home(l)}${SEG[l]}/${c}/`;
 console.assert(slug('Kit Atomos Sumo 19"') === 'kit-atomos-sumo-19' && slug('Încărcător dual') === 'incarcator-dual');
 
