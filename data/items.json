@@ -112,7 +112,7 @@
    ],
    "imgs": [
     "img/p/ronin-4d-advanced-flex-2.jpg",
-    "img/p/ronin-4d-advanced-1.png"
+    "img/p/ronin-4d-advanced-1.webp"
    ],
    "slug": "advanced-kit-dji-ronin-4d-1"
   },
@@ -161,7 +161,7 @@
     "KIT-2"
    ],
    "imgs": [
-    "img/p/ronin-4d-2.png"
+    "img/p/ronin-4d-2.webp"
    ],
    "slug": "kit-dji-ronin-4d-2"
   },
@@ -169,7 +169,7 @@
    "id": "blazar-anamorphic-b",
    "cat": "lentile",
    "price": 100,
-   "img": "img/p/blazar-anamorphic-b.png",
+   "img": "img/p/blazar-anamorphic-b.webp",
    "name": "Blazar Anamorphic B set",
    "specs": [
     "PL mount",
@@ -251,7 +251,7 @@
    "id": "sony-14-gm",
    "cat": "lentile",
    "price": 30,
-   "img": "img/p/sony-14-gm.png",
+   "img": "img/p/sony-14-gm.webp",
    "name": "Sony 14mm GM T1.8",
    "specs": [
     "E mount"
@@ -265,7 +265,7 @@
    "id": "sony-24-70-gm2",
    "cat": "lentile",
    "price": 30,
-   "img": "img/p/sony-24-70-gm2.png",
+   "img": "img/p/sony-24-70-gm2.webp",
    "name": "Sony 24-70 GM2 T2.8",
    "specs": [
     "E mount"
@@ -279,7 +279,7 @@
    "id": "sony-70-200-gm2",
    "cat": "lentile",
    "price": 30,
-   "img": "img/p/sony-70-200-gm2.png",
+   "img": "img/p/sony-70-200-gm2.webp",
    "name": "Sony 70-200 GM2 T2.8",
    "specs": [
     "E mount"
@@ -331,7 +331,7 @@
    "id": "cooke-varotal-20-100",
    "cat": "lentile",
    "price": 150,
-   "img": "img/p/cooke-varotal-20-100.png",
+   "img": "img/p/cooke-varotal-20-100.webp",
    "name": "Cooke Varotal Taylor Hobson 20-100mm T3.1",
    "specs": [
     "PL mount",
@@ -346,7 +346,7 @@
    "id": "dzo-arles-vv-a",
    "cat": "lentile",
    "price": 125,
-   "img": "img/p/dzo-arles-vv-a.png",
+   "img": "img/p/dzo-arles-vv-a.webp",
    "name": "DZO Arles Primes VV 5 lens kit (14-135mm)",
    "specs": [
     "PL mount"
@@ -371,7 +371,7 @@
    "id": "dzo-arles-vv-b",
    "cat": "lentile",
    "price": 125,
-   "img": "img/p/dzo-arles-vv-b.png",
+   "img": "img/p/dzo-arles-vv-b.webp",
    "name": "DZO Arles Primes VV 5 lens kit (21-180mm)",
    "specs": [
     "PL mount"
@@ -469,7 +469,7 @@
    "id": "kit-fx3",
    "cat": "kituri",
    "price": 50,
-   "img": "img/p/kit-fx3.png",
+   "img": "img/p/kit-fx3.webp",
    "name": "Kit Sony FX3",
    "specs": [],
    "contents": [
@@ -520,7 +520,7 @@
    "id": "insta360-go",
    "cat": "kituri",
    "price": 10,
-   "img": "img/p/insta360-go.png",
+   "img": "img/p/insta360-go.webp",
    "name": "Insta360 GO Ultra",
    "specs": [],
    "contents": [],
@@ -532,7 +532,7 @@
    "id": "osmo-360-2",
    "cat": "kituri",
    "price": 30,
-   "img": "img/p/osmo-360-2.png",
+   "img": "img/p/osmo-360-2.webp",
    "name": "Kit DJI Osmo 360 II Creator Bundle",
    "specs": [],
    "contents": [],
@@ -568,7 +568,7 @@
    "id": "smallhd-cine-7",
    "cat": "monitoare",
    "price": 25,
-   "img": "img/p/smallhd-cine-7.png",
+   "img": "img/p/smallhd-cine-7.webp",
    "name": "SmallHD Cine 7",
    "specs": [],
    "contents": [],
@@ -594,7 +594,7 @@
    "id": "dji-transmission-antene",
    "cat": "monitoare",
    "price": 30,
-   "img": "img/p/dji-transmission-antene.png",
+   "img": "img/p/dji-transmission-antene.webp",
    "name": "DJI Transmission High-Gain Antenna set (8 buc.)",
    "specs": [],
    "contents": [],
@@ -651,7 +651,7 @@
    "id": "dji-rs4-pro",
    "cat": "suport",
    "price": 25,
-   "img": "img/p/dji-rs4-pro.png",
+   "img": "img/p/dji-rs4-pro.webp",
    "name": "Kit DJI RS 4 Pro",
    "specs": [],
    "contents": [],
@@ -671,7 +671,7 @@
     "EQ-121"
    ],
    "imgs": [
-    "img/p/tilta-ring-grip.png"
+    "img/p/tilta-ring-grip.webp"
    ]
   },
   {
@@ -774,7 +774,7 @@
    "id": "aputure-400x",
    "cat": "lumini",
    "price": 35,
-   "img": "img/p/aputure-400x.png",
+   "img": "img/p/aputure-400x.webp",
    "name": "Aputure 400X",
    "specs": [
     "Fresnel inclus"
@@ -788,7 +788,7 @@
    "id": "dji-mic-mini",
    "cat": "audio",
    "price": 5,
-   "img": "img/p/dji-mic-mini.png",
+   "img": "img/p/dji-mic-mini.webp",
    "name": "DJI Mic Mini",
    "specs": [],
    "contents": [],
@@ -800,7 +800,7 @@
    "id": "zoom-h5",
    "cat": "audio",
    "price": 10,
-   "img": "img/p/zoom-h5.png",
+   "img": "img/p/zoom-h5.webp",
    "name": "Zoom H5",
    "specs": [],
    "contents": [],
@@ -826,7 +826,7 @@
    "id": "anker-solix",
    "cat": "alimentare",
    "price": 10,
-   "img": "img/p/anker-solix.png",
+   "img": "img/p/anker-solix.webp",
    "name": "Power station Anker SOLIX 700Wh",
    "specs": [],
    "contents": [],
