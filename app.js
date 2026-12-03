@@ -86,8 +86,8 @@ function catalogue() {
   const counts = c => DATA.items.filter(i => i.cat === c).length;
   let cat = document.body.dataset.cat || new URLSearchParams(location.search).get('cat') || '';
   const c0 = DATA.categories.find(c => c.id === cat);
-  main.innerHTML = `<section class="hero"><h1>${c0 ? esc(document.querySelector('h1')?.textContent || tr(c0.name)) : t('hero_h')}</h1>
-  <p>${t('hero_p')}</p></section>
+  main.innerHTML = `<section class="hero"><h1>${c0 || document.body.dataset.q ? esc(document.querySelector('h1')?.textContent || tr(c0?.name || '')) : t('hero_h')}</h1>
+  <p>${esc(document.querySelector('.hero p')?.textContent || t('hero_p'))}</p></section>
   <div class="tools">
     <label class="search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>
     <input id="q" type="search" placeholder="${esc(t('search_ph'))}" aria-label="${esc(t('search'))}"></label>

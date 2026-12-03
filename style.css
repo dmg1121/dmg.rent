@@ -187,3 +187,4 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .thumbs img{width:100%;height:100%;object-fit:contain}
 @media (max-width:760px){.detail .gal{position:static}}
 .ph img,.thumbs img{mix-blend-mode:multiply} /* white JPG backgrounds blend into the light stage */
+.models{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;padding:28px 16px 0;font-size:13px}.models a{color:var(--fg2)}
