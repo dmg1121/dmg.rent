@@ -290,6 +290,20 @@
    ]
   },
   {
+   "id": "sony-100-macro-gm",
+   "cat": "lentile",
+   "price": 20,
+   "img": "img/p/sony-100-macro-gm.webp",
+   "name": "Sony 100mm F2.8 Macro GM",
+   "specs": [
+    "E mount"
+   ],
+   "contents": [],
+   "stoc": [
+    "EQ-144"
+   ]
+  },
+  {
    "id": "sony-28-135-pz",
    "cat": "lentile",
    "price": 40,
