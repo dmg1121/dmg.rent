@@ -212,3 +212,16 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .plus{position:absolute;right:10px;bottom:10px;width:36px;height:36px;border-radius:999px;background:var(--fg);color:#fff;font-size:22px;line-height:1;display:grid;place-items:center}
 .plus[aria-pressed="true"]{background:var(--ok);font-size:16px}
 @media (max-width:760px){.recgrid ul{grid-template-columns:1fr 1fr;gap:10px}}
+/* custom quotation, boxed and bold at the top of every page (David, 4 Dec 2026) */
+.qtop{max-width:1200px;margin:14px auto 0;padding:0 var(--g);display:flex;justify-content:flex-end}
+.qtop a{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1.5px solid var(--fg);border-radius:10px;font-size:14px}
+.qtop a:hover{background:var(--fg);color:#fff}.qtop svg{width:18px;height:18px}
+@media (max-width:760px){.qtop{justify-content:stretch}.qtop a{flex:1;justify-content:center}}
+.chk svg{width:16px;height:16px}.chk[aria-pressed="true"]{background:var(--fg);color:#fff;border-color:var(--fg)}
+/* crew and transport in the cart: one row per service, same round "+" as the recommendations */
+.svc h3{font-size:14px;font-weight:600;margin:0 0 6px}
+.svc ul{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px}
+.svc li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border-top:1px solid var(--line)}
+.svc li:first-child{border-top:0}.svc li span{display:flex;flex-direction:column;font-size:14px}.svc li small{font-size:12px;color:var(--fg2)}
+.svc .plus{position:static;flex:0 0 32px;width:32px;height:32px;font-size:20px}
+.svc>small{display:block;margin-top:6px}

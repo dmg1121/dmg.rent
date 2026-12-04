@@ -41,7 +41,10 @@ let cart = store('cerere', undefined, '[]').filter((v, i, a) => typeof v === 'st
 const Q = store('cerere-q', undefined, '{}'); // how many of each, only for items with qty > 1 in items.json
 let DATA, BY = {}, BUSY = { busy: {} };
 const chosen = () => cart.filter(id => BY[id]).map(id => ({ ...BY[id], n: Math.min(Q[id] || 1, BY[id].qty || 1) }));
-const total = items => items.reduce((s, i) => s + i.price * (i.n || 1), 0);
+// David, 4 Dec 2026: both Arles sets together cost 225 €/day instead of 2 x 150
+const COMBO = { ids: ['dzo-arles-vv-a', 'dzo-arles-vv-b'], p: 225 };
+const comboOff = ids => COMBO.ids.every(i => ids.includes(i) && BY[i]) ? COMBO.ids.reduce((s, i) => s + BY[i].price, 0) - COMBO.p : 0;
+const total = items => items.reduce((s, i) => s + i.price * (i.n || 1), 0) - comboOff(items.map(i => i.id));
 const fmt = d => d ? new Date(d + 'T12:00').toLocaleDateString(LOCALE[L], { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const busyOf = id => BUSY.busy[id] || [];
 const clash = (id, from, to) => busyOf(id).some(([a, b]) => a <= to && b >= from); // inclusive ISO dates
@@ -59,15 +62,16 @@ console.assert(mounts({ specs: ['8K', 'DX / PL / E mount'] }).join() === 'DX,PL,
 const lensN = it => it.contents?.find(g => g.title === 'Lentile')?.list.length;
 const sub = it => esc([...(it.specs || []).map(tr), lensN(it) ? t('lenses', { n: lensN(it) }) : ''].filter(Boolean).join(' · '));
 const addBtn = (it, cls = '') => `<button class="add ${cls}" type="button" data-add="${esc(it.id)}" aria-pressed="${cart.includes(it.id)}">${t(cart.includes(it.id) ? 'in_cart' : 'add')}</button>`;
-// David, 4 Dec 2026: each extra day costs 10% less, down to 70% from day 4; over 5 days the client pays a week = the price of 5 days
-const RATE = [1, 0.9, 0.8, 0.7, 0.7];
-const upTo5 = n => RATE.slice(0, n).reduce((a, b) => a + b, 0);
-const WEEK_DAYS = upTo5(5);
-const PCT = '<svg class="pct" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 12l9-9h7a2 2 0 0 1 2 2v7l-9 9z"/><circle cx="16.5" cy="7.5" r="1.2"/><path d="M8.5 15.5l6-6"/></svg>';  // same as seo.py  // 4.1 days
-const billed = n => Math.round((Math.floor(n / 7) * WEEK_DAYS + (n % 7 > 5 ? WEEK_DAYS : upTo5(n % 7))) * 10) / 10;  // in day-prices
-console.assert([1, 2, 3, 4, 5, 6, 7, 8, 14].map(billed).join() === '1,1.9,2.7,3.4,4.1,4.1,4.1,5.1,8.2');
+// David, 4 Dec 2026: day 2 costs 10% less, day 3 20% less; a week costs 3 full days and caps any shorter rental (from 4 days)
+const RATE = [1, 0.9, 0.8, 0.7, 0.7, 0.7, 0.7];
+const WEEK_DAYS = 3;  // same as seo.py
+const PCT = '<svg class="pct" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 12l9-9h7a2 2 0 0 1 2 2v7l-9 9z"/><circle cx="16.5" cy="7.5" r="1.2"/><path d="M8.5 15.5l6-6"/></svg>';  // same as seo.py
+const billed = n => Math.round((Math.floor(n / 7) * WEEK_DAYS + Math.min(RATE.slice(0, n % 7).reduce((a, b) => a + b, 0), WEEK_DAYS)) * 10) / 10;  // in day-prices
+console.assert([1, 2, 3, 4, 5, 6, 7, 8, 14].map(billed).join() === '1,1.9,2.7,3,3,3,3,4,6');
 const price = it => `<p class="price"><b>${eur(it.price)}</b> ${t('per_day')}${it.qty > 1 ? ` / ${tr('buc.')}` : ''}<span class="wk">${eur(Math.round(it.price * WEEK_DAYS))} ${t('per_week')}</span><small>${t('no_vat')}</small></p>`;
 
+const MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
+const CALI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 function header() {
   const alt = l => document.querySelector(`link[rel=alternate][hreflang="${l}"]`)?.getAttribute('href') || `${home(l)}`;
   document.body.insertAdjacentHTML('afterbegin', `<header>
@@ -79,6 +83,7 @@ function header() {
   document.body.insertAdjacentHTML('beforeend', `<footer><p>${t('footer')} ${t('disc')}</p><p>© ${new Date().getFullYear()} DMG FILM · <a href="https://davidmogan.com">davidmogan.com</a></p></footer>
 <div class="bar" id="bar" hidden><span id="barsum"></span><button type="button" data-open>${t('view_cart')}</button></div>
 <dialog id="dlg" aria-labelledby="dlgt"><form method="dialog" class="dlg" id="form"></form></dialog>`);
+  main.insertAdjacentHTML('beforebegin', `<div class="qtop"><a href="#" data-quote>${MAIL}<b>${t('quote')}</b></a></div>`);
 }
 
 function card(it) {
@@ -103,17 +108,19 @@ function catalogue() {
   <div class="filters">
     <label><span class="vh">${t('sort')}</span><select id="sort"><option value="down">${t('sort_down')}</option><option value="up">${t('sort_up')}</option><option value="az">${t('sort_az')}</option></select></label>
     <label><span class="vh">${t('mount')}</span><select id="mount"><option value="">${t('mount_all')}</option>${[...new Set(DATA.items.flatMap(mounts))].sort().map(m => `<option>${m}</option>`).join('')}</select></label>
-    <label class="chk"><input type="checkbox" id="free"> ${t('free_today')}</label>
+    <button type="button" class="chk" id="per" data-period>${CALI}<span id="perl"></span></button>
   </div>
   <div id="list" aria-live="polite"></div>`;
-  const q = document.getElementById('q'), so = document.getElementById('sort'), mo = document.getElementById('mount'), fr = document.getElementById('free');
+  const q = document.getElementById('q'), so = document.getElementById('sort'), mo = document.getElementById('mount');
   if (document.body.dataset.q) q.value = document.body.dataset.q;
   const draw = () => {
     const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
     const hay = it => [it.name, tr(it.name), ...(it.specs || []), ...(it.contents || []).flatMap(g => g.list)].join(' ').toLowerCase();
     const order = { up: (a, b) => a.price - b.price, down: (a, b) => b.price - a.price, az: (a, b) => tr(a.name).localeCompare(tr(b.name), LOCALE[L]) }[so.value || 'down'];  // David: listing always starts with the most expensive
     const shown = DATA.items.filter(it => (!cat || it.cat === cat) && words.every(w => hay(it).includes(w))
-      && (!mo.value || mounts(it).includes(mo.value)) && (!fr.checked || !clash(it.id, today(), today())));
+      && (!mo.value || mounts(it).includes(mo.value)) && (!S.from || !clash(it.id, S.from, S.to || S.from)));
+    document.getElementById('perl').textContent = S.from ? `${t('free_in')} ${fmt(S.from)}${S.to && S.to !== S.from ? ' - ' + fmt(S.to) : ''}` : t('when');
+    document.getElementById('per').setAttribute('aria-pressed', !!S.from);
     shown.sort(order);
     document.querySelectorAll('[data-cat]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === cat));
     document.getElementById('list').innerHTML = DATA.categories.map(c => {
@@ -122,7 +129,8 @@ function catalogue() {
     }).join('') || `<p class="empty">${t('none')}</p>`;
     document.getElementById('list').insertAdjacentHTML('beforeend', `<p class="more">${t('extra_cat')} <button type="button" data-open>${t('view_cart')}</button></p>`);
   };
-  q.oninput = so.onchange = mo.onchange = fr.onchange = draw;
+  q.oninput = so.onchange = mo.onchange = draw;
+  redraw = draw;
   main.onclick = e => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; draw(); } };
   draw();
 }
@@ -143,6 +151,7 @@ function detail() {
       <p class="avail">${busyOf(it.id).length ? t('busy', { s: spans(it.id) }) : t('free')}<small>${t('updated', { d: fmt(BUSY.updated) })}</small></p>
       <div class="buy">${price(it)}${addBtn(it)}</div>
       <p class="disc">${PCT}<span>${t('disc')} <button type="button" class="lnk" data-week="${esc(it.id)}">${t('add_week')}</button></span></p>
+      ${COMBO.ids.includes(it.id) ? `<p class="disc">${PCT}<span><b>${t('combo', { p: eur(COMBO.p), o: eur(COMBO.ids.reduce((s, i) => s + BY[i].price, 0)) })}</b> <button type="button" class="lnk" data-addall="${COMBO.ids}">${t('add_all')}</button></span></p>` : ''}
       ${(it.contents || []).map(g => `<section class="box"><h2>${esc(tr(g.title))} <span>${g.list.length}</span></h2><ul>${g.list.map(l => `<li>${esc(tr(l))}</li>`).join('')}</ul></section>`).join('')}
       ${rel}
     </div>
@@ -187,7 +196,7 @@ function message(items, from, to, note, svc = []) {
   return [t('msg_hello'), '',
     ...items.map(i => `- ${i.n > 1 ? `${i.n} x ` : ''}${i.name} (${eur(i.price)} ${t('per_day')}${i.n > 1 ? ` / ${t('pc')}` : ''})${i.stoc?.length ? ` [${i.stoc.join(', ')}]` : ''}`), '',
     `${t('pickup')}: ${fmt(from)}`, `${t('ret')}: ${fmt(to)}`,
-    `${t('total_day')}: ${eur(total(items))}, ${t('no_vat')}`,
+    `${t('total_day')}: ${eur(total(items))}, ${t('no_vat')}${comboOff(items.map(i => i.id)) ? ` (${t('combo', { p: eur(COMBO.p), o: eur(COMBO.p + comboOff(items.map(i => i.id))) })})` : ''}`,
     `${t('days', { n: nd })}: ${t('est_total')} ${eur(Math.round(total(items) * b))}, ${t('no_vat')}${b < nd ? ` (${t('disc_amt', { x: eur(Math.round(total(items) * (nd - b))) })})` : ''}`,
     ...(svc.length ? ['', `${t('services')}:`, ...svc.map(x => `- ${x}`)] : []),
     ...(note ? ['', `${t('msg_note')}: ${note}`] : [])].join('\n');
@@ -196,12 +205,15 @@ function message(items, from, to, note, svc = []) {
 // range calendar (after the reference shot): month grid, start/end in black circles, the days between on grey.
 // Past days and days when something in the cart is busy cannot be picked; a range cannot cross a busy day.
 const S = { from: '', to: '', m: null, wk: 0 };  // wk: 0 = pick days freely, 1-4 = a click picks that many whole weeks
+const P0 = store('per', undefined, '{}');  // the chosen period is kept between pages (catalogue filter = cart dates)
+if (P0.from >= today()) { S.from = P0.from; S.to = P0.to || ''; }
+let redraw = () => {};  // the catalogue list, redrawn when the period changes
 const plus = (d, k) => iso(new Date(new Date(d + 'T12:00').getTime() + k * 864e5));
 const iso = d => d.toLocaleDateString('sv');
 const days = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5) + 1;
 const WEEK = Array.from({ length: 7 }, (_, k) => new Date(2024, 0, 1 + k).toLocaleDateString(LOCALE[L], { weekday: 'short' }).replace('.', '')); // 1 Jan 2024 was a Monday
 console.assert(days('2026-12-30', '2027-01-01') === 3);
-function calHTML(items) {
+function calHTML(items, lean) {
   const m = S.m, y = m.getFullYear(), mo = m.getMonth(), td = today();
   const lead = (new Date(y, mo, 1).getDay() + 6) % 7, n = new Date(y, mo + 1, 0).getDate(); // Monday first
   const busy = d => items.some(i => clash(i.id, d, d));
@@ -218,18 +230,59 @@ function calHTML(items) {
   <div class="cm"><button type="button" data-mv="-1" aria-label="${t('prev')}"${y * 12 + mo <= now.getFullYear() * 12 + now.getMonth() ? ' disabled' : ''}>‹</button><b>${month[0].toUpperCase() + month.slice(1)}</b><button type="button" data-mv="1" aria-label="${t('next')}">›</button></div>
   <div class="cg">${WEEK.map(w => `<i>${w}</i>`).join('')}${cells.join('')}</div>
   <div class="se"><div><small>${t('pickup')}</small><span>${fmt(S.from) || t('choose')}</span></div><div><small>${t('ret')}</small><span>${fmt(S.to) || t('choose')}</span></div></div>
-  <div class="tot"><span>${t('total_day')} <b>${eur(sum)}</b></span>${nd ? `<span class="est">${t('days', { n: nd })}${b < nd ? ` · ${t('disc_amt', { x: '-' + eur(Math.round(sum * (nd - b))) })}` : ''} · <b>${eur(Math.round(sum * b))}</b></span>` : ''}<small>${t('no_vat')}${nd ? ', ' + t('estimate') : ''}</small></div>
-  <p class="disc">${PCT}<span>${t('disc')}</span></p>`;
+  ${lean ? '' : `<div class="tot"><span>${t('total_day')} <b>${eur(sum)}</b></span>${nd ? `<span class="est">${t('days', { n: nd })}${b < nd ? ` · ${t('disc_amt', { x: '-' + eur(Math.round(sum * (nd - b))) })}` : ''} · <b>${eur(Math.round(sum * b))}</b></span>` : ''}<small>${t('no_vat')}${nd ? ', ' + t('estimate') : ''}</small></div>
+  ${comboOff(items.map(i => i.id)) ? `<p class="disc">${PCT}<span>${t('combo', { p: eur(COMBO.p), o: eur(COMBO.p + comboOff(items.map(i => i.id))) })}</span></p>` : ''}
+  <p class="disc">${PCT}<span>${t('disc')}</span></p>`}`;
 }
 
 // notes: also where clients ask for gear that is not on the site (it goes into the WhatsApp/e-mail text)
 // crew and transport (David, 4 Dec 2026): asked for in the request, € per day; focus & tech only with a Ronin 4D kit in the cart
-let SV = store('svc', undefined, '[]');  // crew/transport the client picked (checkboxes in the cart, "+" on the assistant card)
-const SVC = [{ id: 'ac1', p: 250 }, { id: 'ac2', p: 160 }, { id: 'ronin', p: 200, need: /^ronin-4d/ }, { id: 'transp', p: 100, fuel: true }];
-const svcLabel = v => `${t('svc_' + v.id)}: ${eur(v.p)} ${t('per_day')}${v.fuel ? ` + ${t('fuel')}` : ''}`;
-const svcHTML = () => `<fieldset class="svc"><legend>${t('services')}</legend>${SVC.filter(v => !v.need || cart.some(id => v.need.test(id))).map(v => `<label><input type="checkbox" name="svc" value="${v.id}"${SV.includes(v.id) ? ' checked' : ''}> ${esc(svcLabel(v))}</label>`).join('')}<small>${t('svc_hint')}</small></fieldset>`;
-const svcOf = f => [...f.querySelectorAll('[name=svc]:checked')].map(c => svcLabel(SVC.find(v => v.id === c.value)));
+let SV = store('svc', undefined, '[]');  // crew/transport the client picked ("+" buttons in the cart and on the assistant card)
+const SVC = [{ id: 'op', p: '400-700' }, { id: 'ac1', p: 250 }, { id: 'ac2', p: 160 }, { id: 'ronin', p: 200, need: /^ronin-4d/ }, { id: 'dit', p: 300 }, { id: 'va', p: 160 }, { id: 'transp', p: 100, fuel: true }];
+const svcPrice = v => `${eur(v.p)} ${t('per_day')}${v.fuel ? ` + ${t('fuel')}` : ''}`;
+const svcLabel = v => `${t('svc_' + v.id)}: ${svcPrice(v)}`;
+const svcShown = () => SVC.filter(v => !v.need || SV.includes(v.id) || cart.some(id => v.need.test(id)));
+const svcHTML = () => `<section class="svc"><h3>${t('services')}</h3><ul>${svcShown().map(v => `<li><span>${esc(t('svc_' + v.id))}<small>${esc(svcPrice(v))}</small></span><button type="button" class="plus" data-svc="${v.id}" aria-pressed="${SV.includes(v.id)}" aria-label="${esc(t('svc_' + v.id))}">${SV.includes(v.id) ? '✓' : '+'}</button></li>`).join('')}</ul><small>${t('svc_hint')}</small></section>`;
+const svcOf = () => svcShown().filter(v => SV.includes(v.id)).map(svcLabel);
 const note = () => `<label class="note">${t('details')}<textarea name="note" rows="2" placeholder="${esc(t('details_ph'))}"></textarea><small>${t('extra')}</small></label>`;
+
+// calendar clicks, shared by the cart and the catalogue's period filter; true when the click was the calendar's
+const cal = lean => { document.getElementById('cal').innerHTML = calHTML(lean ? [] : chosen(), lean); store('per', { from: S.from, to: S.to }); recFree(); redraw(); };
+function calClick(e, items, lean) {
+  const err = document.getElementById('err');
+  const mv = e.target.closest('[data-mv]')?.dataset.mv;
+  if (mv) { S.m = new Date(S.m.getFullYear(), S.m.getMonth() + +mv, 1); cal(lean); return true; }
+  if (e.target.closest('[data-clear]')) { S.from = S.to = ''; err.textContent = ''; cal(lean); return true; }
+  const wk = e.target.closest('[data-wk]')?.dataset.wk;
+  if (wk !== undefined) {
+    S.wk = +wk; err.textContent = '';
+    if (S.wk && S.from) { const end = plus(S.from, S.wk * 7 - 1); if (items.some(i => clash(i.id, S.from, end))) err.textContent = t('err_cross'); else S.to = end; }
+    cal(lean); return true;
+  }
+  const d = e.target.closest('[data-d]')?.dataset.d;
+  if (!d) return false;
+  err.textContent = '';
+  if (S.wk) {
+    const end = plus(d, S.wk * 7 - 1);
+    if (items.some(i => clash(i.id, d, end))) { err.textContent = t('err_cross'); return true; }
+    S.from = d; S.to = end;
+  } else if (!S.from || S.to || d < S.from) { S.from = d; S.to = ''; }
+  else if (items.some(i => clash(i.id, S.from, d))) { S.from = d; err.textContent = t('err_cross'); }
+  else S.to = d;
+  cal(lean); return true;
+}
+
+// catalogue: "when do you need it?" opens the calendar; the list then shows only gear free in that period
+function openPeriod() {
+  if (!S.m) { const d = new Date(); S.m = new Date(d.getFullYear(), d.getMonth(), 1); }
+  const f = document.getElementById('form'), dlg = document.getElementById('dlg');
+  f.innerHTML = `<div class="dh"><h2 id="dlgt">${t('when')}</h2><button class="x" value="close" aria-label="${t('close')}">×</button></div>
+  <div class="cal" id="cal">${calHTML([], true)}</div><p class="err" id="err" role="alert"></p>
+  <div class="send"><button class="pri" value="close">${t('show_free')}</button></div>`;
+  f.onchange = null;
+  f.onclick = e => calClick(e, [], true);
+  if (!dlg.open) dlg.showModal();
+}
 
 function openRequest() {
   const items = chosen();
@@ -247,50 +300,18 @@ function openRequest() {
   <button type="button" data-send="mail">${t('mail')}</button></div>`
     : `<p class="empty">${t('empty')}</p>${svcHTML()}${note()}`}
   <p class="quote"><a href="mailto:${esc(email)}" data-quote>${t('quote')}</a></p>`;
-  const cal = () => { document.getElementById('cal').innerHTML = calHTML(chosen()); recFree(); };
   f.onchange = e => {
-    if (e.target.name === 'svc') { SV = [...f.querySelectorAll('[name=svc]:checked')].map(c => c.value); return sync(); }
     const id = e.target.dataset.q;
     if (!id) return;
     Q[id] = +e.target.value; sync();
     e.target.nextElementSibling.textContent = eur(BY[id].price * Q[id]);
-    cal();
+    cal(false);
   };
   f.onclick = e => {
     const rm = e.target.closest('[data-rm]')?.dataset.rm;
     if (rm) { cart = cart.filter(i => i !== rm); sync(); return openRequest(); }
     const err = document.getElementById('err');
-    const mv = e.target.closest('[data-mv]')?.dataset.mv;
-    if (mv) { S.m = new Date(S.m.getFullYear(), S.m.getMonth() + +mv, 1); return cal(); }
-    if (e.target.closest('[data-clear]')) { S.from = S.to = ''; err.textContent = ''; return cal(); }
-    const wk = e.target.closest('[data-wk]')?.dataset.wk;
-    if (wk !== undefined) {
-      S.wk = +wk; err.textContent = '';
-      if (S.wk && S.from) { const end = plus(S.from, S.wk * 7 - 1); if (chosen().some(i => clash(i.id, S.from, end))) err.textContent = t('err_cross'); else S.to = end; }
-      return cal();
-    }
-    const d = e.target.closest('[data-d]')?.dataset.d;
-    if (d) {
-      err.textContent = '';
-      if (S.wk) {
-        const end = plus(d, S.wk * 7 - 1);
-        if (chosen().some(i => clash(i.id, d, end))) { err.textContent = t('err_cross'); return; }
-        S.from = d; S.to = end; return cal();
-      }
-      if (!S.from || S.to || d < S.from) { S.from = d; S.to = ''; }
-      else if (chosen().some(i => clash(i.id, S.from, d))) { S.from = d; err.textContent = t('err_cross'); }
-      else S.to = d;
-      return cal();
-    }
-    if (e.target.closest('[data-quote]')) {  // custom quotation: no dates needed, whatever is in the cart goes in the mail
-      e.preventDefault();
-      const body = [t('quote_hello'), '', ...chosen().map(i => `- ${i.n > 1 ? `${i.n} x ` : ''}${i.name}`),
-        ...(S.from ? ['', `${t('pickup')}: ${fmt(S.from)}`, `${t('ret')}: ${fmt(S.to || S.from)}`] : []),
-        ...(svcOf(f).length ? ['', `${t('services')}:`, ...svcOf(f).map(x => `- ${x}`)] : []),
-        ...(f.note?.value.trim() ? ['', `${t('msg_note')}: ${f.note.value.trim()}`] : [])].join('\n');
-      location.href = `mailto:${email}?subject=${encodeURIComponent(t('quote_subject'))}&body=${encodeURIComponent(body)}`;
-      return;
-    }
+    if (calClick(e, chosen(), false)) return;
     const how = e.target.closest('[data-send]')?.dataset.send;
     if (!how) return;
     const from = S.from, to = S.to || S.from;
@@ -298,7 +319,7 @@ function openRequest() {
     const taken = chosen().filter(i => clash(i.id, from, to));
     if (taken.length) { err.textContent = t('err_taken', { x: taken.map(i => tr(i.name)).join(', ') }); return; }
     err.textContent = '';
-    const text = message(chosen(), from, to, f.note.value.trim(), svcOf(f));
+    const text = message(chosen(), from, to, f.note.value.trim(), svcOf());
     if (how === 'wa') open(`https://wa.me/${wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     else location.href = `mailto:${email}?subject=${encodeURIComponent(t('subject'))}&body=${encodeURIComponent(text)}`;
   };
@@ -316,6 +337,16 @@ document.addEventListener('click', e => {
   const all = e.target.closest('[data-addall]')?.dataset.addall;  // bundle: add whatever is missing
   if (all) { cart = [...cart, ...all.split(',').filter(i => BY[i] && !cart.includes(i))]; sync(); }
   if (e.target.closest('[data-open]')) openRequest();
+  if (e.target.closest('[data-period]')) openPeriod();
+  if (e.target.closest('[data-quote]')) {  // custom quotation (top of every page and in the cart): no dates needed
+    e.preventDefault();
+    const note = document.getElementById('form').note?.value.trim();
+    const body = [t('quote_hello'), '', ...chosen().map(i => `- ${i.n > 1 ? `${i.n} x ` : ''}${i.name}`),
+      ...(S.from ? ['', `${t('pickup')}: ${fmt(S.from)}`, `${t('ret')}: ${fmt(S.to || S.from)}`] : []),
+      ...(svcOf().length ? ['', `${t('services')}:`, ...svcOf().map(x => `- ${x}`)] : []),
+      ...(note ? ['', `${t('msg_note')}: ${note}`] : [])].join('\n');
+    location.href = `mailto:${DATA.contact.email}?subject=${encodeURIComponent(t('quote_subject'))}&body=${encodeURIComponent(body)}`;
+  }
 });
 document.getElementById('dlg').addEventListener('click', e => { if (e.target.id === 'dlg') e.target.close(); }); // click outside closes
 

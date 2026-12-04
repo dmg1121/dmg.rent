@@ -121,7 +121,7 @@
    "cat": "kituri",
    "price": 175,
    "img": "img/p/ronin-4d-2-dji.jpg",
-   "name": "DJI Ronin 4D 8K Intermediate",
+   "name": "DJI Ronin 4D 8K Basic",
    "specs": [
     "8K",
     "DX / PL / E mount"
@@ -152,7 +152,7 @@
     {
      "title": "Alimentare",
      "list": [
-      "4 x DJI TB50 Intelligent Battery",
+      "2 x DJI TB50 Intelligent Battery",
       "DJI TB50 Battery Charging Hub + charger"
      ]
     }
@@ -345,7 +345,7 @@
   {
    "id": "dzo-arles-vv-a",
    "cat": "lentile",
-   "price": 125,
+   "price": 150,
    "img": "img/p/dzo-arles-vv-a.webp",
    "name": "DZO Arles Primes VV 5 lens kit (14-135mm)",
    "specs": [
@@ -370,7 +370,7 @@
   {
    "id": "dzo-arles-vv-b",
    "cat": "lentile",
-   "price": 125,
+   "price": 150,
    "img": "img/p/dzo-arles-vv-b.webp",
    "name": "DZO Arles Primes VV 5 lens kit (21-180mm)",
    "specs": [
@@ -452,7 +452,7 @@
       "Sony FX5",
       "SmallRig HawkLock Advanced Cage Kit (dual rod 15mm)",
       "3 x baterii",
-      "2 x CFast B 240GB",
+      "2 x CFexpress Type B 240GB",
       "Încărcător",
       "V-mount plate"
      ]
@@ -496,12 +496,15 @@
    "price": 500,
    "img": "img/p/kit-alexa-mini-lf-set.jpg",
    "name": "Kit ARRI Alexa Mini LF Production",
-   "specs": [],
+   "specs": [
+    "LPL / PL mount"
+   ],
    "contents": [
     {
      "title": "Kit",
      "list": [
       "ARRI Alexa Mini LF",
+      "Adaptor PL-LPL",
       "4 x SSD",
       "Cablu de alimentare",
       "Reader",
@@ -521,12 +524,13 @@
    "cat": "kituri",
    "price": 10,
    "img": "img/p/insta360-go.webp",
-   "name": "Insta360 GO Ultra",
+   "name": "Insta360 GO Ultra Creator Bundle",
    "specs": [],
    "contents": [],
    "stoc": [
     "EQ-072"
-   ]
+   ],
+   "slug": "insta360-go-ultra"
   },
   {
    "id": "osmo-360-2",
@@ -545,12 +549,13 @@
    "cat": "filtre",
    "price": 15,
    "img": "img/p/mattebox-tilta-nd.jpg",
-   "name": "Mattebox Tilta + ND variabil",
+   "name": "Mattebox Tilta",
    "specs": [],
    "contents": [],
    "stoc": [
     "EQ-126"
-   ]
+   ],
+   "slug": "mattebox-tilta-nd-variabil"
   },
   {
    "id": "sumo-19",
@@ -908,6 +913,17 @@
    "contents": [],
    "stoc": [
     "KIT-3"
+   ]
+  },
+  {
+   "id": "rucsac-pgytech-ronin-4d",
+   "cat": "suport",
+   "price": 10,
+   "name": "Rucsac PGYTECH DJI Ronin 4D",
+   "specs": [],
+   "contents": [],
+   "stoc": [
+    "EQ-020"
    ]
   },
   {
