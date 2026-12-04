@@ -72,7 +72,12 @@ main{max-width:1200px;margin:0 auto;padding:0 var(--g)}
 .box+.box{margin-top:24px}
 .box h2{font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
 .box h2 span{color:var(--fg2)}
-.rel li{display:flex;justify-content:space-between;gap:12px}.rel li span{color:var(--fg2);white-space:nowrap;font-size:13px}.rel a:hover{text-decoration:underline}
+.rel li{display:flex;align-items:center;gap:12px}.rel li a{flex:1}.rel li span{color:var(--fg2);white-space:nowrap;font-size:13px}.rel a:hover{text-decoration:underline}
+.rel .add.sm{min-height:32px}
+.note small{display:block;margin-top:6px;color:var(--fg2);font-size:12px}
+.more{margin:32px 0 8px;color:var(--fg2);font-size:14px}.more button{text-decoration:underline;color:var(--fg)}
+.quote{margin-top:14px;text-align:center;font-size:14px}.quote a{text-decoration:underline;color:var(--fg2)}.quote a:hover{color:var(--fg)}
+.packrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px}
 .box li{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
 
 footer{margin-top:80px;padding:32px var(--g) 40px;border-top:1px solid var(--line);font-size:13px;color:var(--fg2);text-align:center}

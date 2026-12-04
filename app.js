@@ -113,6 +113,7 @@ function catalogue() {
       const its = shown.filter(i => i.cat === c.id);
       return its.length ? `<section class="cat"><h2><a href="${catURL(c.id)}">${esc(tr(c.name))}</a></h2><div class="grid">${its.map(card).join('')}</div></section>` : '';
     }).join('') || `<p class="empty">${t('none')}</p>`;
+    document.getElementById('list').insertAdjacentHTML('beforeend', `<p class="more">${t('extra_cat')} <button type="button" data-open>${t('view_cart')}</button></p>`);
   };
   q.oninput = so.onchange = mo.onchange = fr.onchange = draw;
   main.onclick = e => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; draw(); } };
@@ -140,6 +141,17 @@ function detail() {
 }
 
 // ---- cart
+// recommendations and bundles (static, from seo.py): hide gear that is booked on the chosen dates, or today if none are chosen
+function recFree() {
+  const from = S.from || today(), to = S.to || S.from || today();
+  const free = id => BY[id] && !clash(id, from, to);
+  document.querySelectorAll('section.rel').forEach(s => {
+    const all = s.querySelector('[data-addall]');
+    s.querySelectorAll('li [data-add]').forEach(b => { b.closest('li').hidden = !all && !free(b.dataset.add); });
+    s.hidden = all ? !all.dataset.addall.split(',').every(free) : s.querySelector('[data-add]') && ![...s.querySelectorAll('li')].some(li => !li.hidden);
+  });
+}
+
 function sync() {
   store('cerere', cart); store('cerere-q', Q);
   const items = chosen();
@@ -149,6 +161,10 @@ function sync() {
   document.querySelectorAll('[data-add]').forEach(b => {
     const on = cart.includes(b.dataset.add);
     b.setAttribute('aria-pressed', on); b.textContent = t(on ? 'in_cart' : 'add');
+  });
+  document.querySelectorAll('[data-addall]').forEach(b => {
+    const on = b.dataset.addall.split(',').every(i => cart.includes(i));
+    b.setAttribute('aria-pressed', on); b.textContent = t(on ? 'all_in' : 'add_all');
   });
 }
 
@@ -185,6 +201,9 @@ function calHTML(items) {
   <div class="tot"><span>${t('total_day')} <b>${eur(sum)}</b></span>${nd ? `<span class="est">${t('days', { n: nd })} · <b>${eur(sum * nd)}</b></span>` : ''}<small>${t('no_vat')}${nd ? ', ' + t('estimate') : ''}</small></div>`;
 }
 
+// notes: also where clients ask for gear that is not on the site (it goes into the WhatsApp/e-mail text)
+const note = () => `<label class="note">${t('details')}<textarea name="note" rows="2" placeholder="${esc(t('details_ph'))}"></textarea><small>${t('extra')}</small></label>`;
+
 function openRequest() {
   const items = chosen();
   if (!S.m) { const d = new Date(); S.m = new Date(d.getFullYear(), d.getMonth(), 1); }
@@ -193,13 +212,14 @@ function openRequest() {
   f.innerHTML = `<div class="dh"><h2 id="dlgt">${t('cart')}</h2><button class="x" value="close" aria-label="${t('close')}">×</button></div>
   ${items.length ? `<ul class="lines">${items.map(i => `<li><span>${esc(tr(i.name))}${busyOf(i.id).length ? `<small>${t('busy_w')}: ${spans(i.id)}</small>` : ''}</span>${i.qty > 1 ? `<select data-q="${esc(i.id)}" aria-label="${t('qty')} ${esc(tr(i.name))}">${Array.from({ length: i.qty }, (_, k) => `<option${k + 1 === i.n ? ' selected' : ''}>${k + 1}</option>`).join('')}</select>` : ''}<b>${eur(i.price * i.n)}</b><button type="button" class="rm" data-rm="${esc(i.id)}" aria-label="${t('remove')} ${esc(tr(i.name))}">×</button></li>`).join('')}</ul>
   <div class="cal" id="cal">${calHTML(items)}</div>
-  <label class="note">${t('details')}<textarea name="note" rows="2" placeholder="${esc(t('details_ph'))}"></textarea></label>
+  ${note()}
   <p class="hint">${t('hint')}</p>
   <p class="err" id="err" role="alert"></p>
   <div class="send">${wa ? `<button type="button" class="pri" data-send="wa">${t('wa')}</button>` : `<button type="button" class="pri" disabled>${t('wa_missing')}</button>`}
   <button type="button" data-send="mail">${t('mail')}</button></div>`
-    : `<p class="empty">${t('empty')}</p>`}`;
-  const cal = () => { document.getElementById('cal').innerHTML = calHTML(chosen()); };
+    : `<p class="empty">${t('empty')}</p>${note()}`}
+  <p class="quote"><a href="mailto:${esc(email)}" data-quote>${t('quote')}</a></p>`;
+  const cal = () => { document.getElementById('cal').innerHTML = calHTML(chosen()); recFree(); };
   f.onchange = e => {
     const id = e.target.dataset.q;
     if (!id) return;
@@ -222,6 +242,14 @@ function openRequest() {
       else S.to = d;
       return cal();
     }
+    if (e.target.closest('[data-quote]')) {  // custom quotation: no dates needed, whatever is in the cart goes in the mail
+      e.preventDefault();
+      const body = [t('quote_hello'), '', ...chosen().map(i => `- ${i.n > 1 ? `${i.n} x ` : ''}${i.name}`),
+        ...(S.from ? ['', `${t('pickup')}: ${fmt(S.from)}`, `${t('ret')}: ${fmt(S.to || S.from)}`] : []),
+        ...(f.note?.value.trim() ? ['', `${t('msg_note')}: ${f.note.value.trim()}`] : [])].join('\n');
+      location.href = `mailto:${email}?subject=${encodeURIComponent(t('quote_subject'))}&body=${encodeURIComponent(body)}`;
+      return;
+    }
     const how = e.target.closest('[data-send]')?.dataset.send;
     if (!how) return;
     const from = S.from, to = S.to || S.from;
@@ -240,6 +268,8 @@ header();
 document.addEventListener('click', e => {
   const add = e.target.closest('[data-add]')?.dataset.add;
   if (add) { cart = cart.includes(add) ? cart.filter(i => i !== add) : [...cart, add]; sync(); }
+  const all = e.target.closest('[data-addall]')?.dataset.addall;  // bundle: add whatever is missing
+  if (all) { cart = [...cart, ...all.split(',').filter(i => BY[i] && !cart.includes(i))]; sync(); }
   if (e.target.closest('[data-open]')) openRequest();
 });
 document.getElementById('dlg').addEventListener('click', e => { if (e.target.id === 'dlg') e.target.close(); }); // click outside closes
@@ -247,5 +277,5 @@ document.getElementById('dlg').addEventListener('click', e => { if (e.target.id 
 Promise.all(['items', 'busy'].map(f => fetch(`/data/${f}.json`, { cache: 'no-store' }).then(r => r.ok ? r.json() : null))).then(([d, b]) => {
   DATA = d; if (b?.busy) BUSY = b; d.items.forEach(i => { BY[i.id] = i; });
   (page === 'item' ? detail : catalogue)();
-  sync();
+  sync(); recFree();
 }).catch(() => { main.innerHTML = `<p class="empty">${t('load_fail')}</p>`; });
