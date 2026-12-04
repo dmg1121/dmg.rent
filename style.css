@@ -72,6 +72,7 @@ main{max-width:1200px;margin:0 auto;padding:0 var(--g)}
 .box+.box{margin-top:24px}
 .box h2{font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
 .box h2 span{color:var(--fg2)}
+.rel li{display:flex;justify-content:space-between;gap:12px}.rel li span{color:var(--fg2);white-space:nowrap;font-size:13px}.rel a:hover{text-decoration:underline}
 .box li{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
 
 footer{margin-top:80px;padding:32px var(--g) 40px;border-top:1px solid var(--line);font-size:13px;color:var(--fg2);text-align:center}

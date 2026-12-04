@@ -123,6 +123,7 @@ function detail() {
   const it = BY[document.body.dataset.id || new URLSearchParams(location.search).get('id')];
   if (!it) { main.innerHTML = `<p class="empty">${t('missing')} <a href="${home()}">${t('back')}</a></p>`; return; }
   const catName = DATA.categories.find(c => c.id === it.cat)?.name || '';
+  const rel = [...main.querySelectorAll('section.rel')].map(s => s.outerHTML).join('');  // static related links from seo.py (internal links for Google)
   main.innerHTML = `<nav class="crumb"><a href="${home()}">${t('catalog')}</a> / <a href="${catURL(it.cat)}">${esc(tr(catName))}</a></nav>
   <div class="detail">
     <div class="gal">${photo(it, true)}${thumbs(it)}</div>
@@ -133,6 +134,7 @@ function detail() {
       <p class="avail">${busyOf(it.id).length ? t('busy', { s: spans(it.id) }) : t('free')}<small>${t('updated', { d: fmt(BUSY.updated) })}</small></p>
       <div class="buy">${price(it)}${addBtn(it)}</div>
       ${(it.contents || []).map(g => `<section class="box"><h2>${esc(tr(g.title))} <span>${g.list.length}</span></h2><ul>${g.list.map(l => `<li>${esc(tr(l))}</li>`).join('')}</ul></section>`).join('')}
+      ${rel}
     </div>
   </div>`;
 }
