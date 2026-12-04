@@ -1,6 +1,6 @@
 /* dmg.rent: structure after the Dribbble "Camera Rental App" shot (search, category chips, product cards with price/day,
    product page with a dark photo stage and a buy bar). Black on white, one font, same family as davidmogan.com. */
-:root{--fg:#111;--fg2:#5c5c5c;--line:#e6e6e6;--soft:#f4f4f4;--stage:#141414;--bg:#fff;--g:24px;--r:14px}
+:root{--ok:#1d8a4e;--fg:#111;--fg2:#5c5c5c;--line:#e6e6e6;--soft:#f4f4f4;--stage:#141414;--bg:#fff;--g:24px;--r:14px}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--fg);font:400 15px/1.5 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 a{color:inherit;text-decoration:none}
@@ -9,6 +9,7 @@ button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--fg);outline-offset:3px}
 img{display:block;width:100%}
 ul{list-style:none}
+[hidden]{display:none!important}
 
 header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);display:flex;justify-content:space-between;align-items:center;padding:10px var(--g);border-bottom:1px solid var(--line)}
 .logo{font-size:20px;font-weight:600;letter-spacing:-.02em;min-height:44px;display:flex;align-items:center}
@@ -77,7 +78,7 @@ main{max-width:1200px;margin:0 auto;padding:0 var(--g)}
 .note small{display:block;margin-top:6px;color:var(--fg2);font-size:12px}
 .more{margin:32px 0 8px;color:var(--fg2);font-size:14px}.more button{text-decoration:underline;color:var(--fg)}
 .price .wk{display:block;font-size:13px;color:var(--fg2);margin-top:2px}
-.disc{font-size:13px;color:var(--fg2);margin-top:8px}.lnk{text-decoration:underline;color:var(--fg);font-size:13px}
+.disc{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--fg);margin-top:12px;padding:10px 12px;border:1px solid var(--ok);border-radius:10px;background:transparent}.disc .pct{flex:0 0 20px;width:20px;height:20px;color:var(--ok)}.lnk{text-decoration:underline;color:var(--fg);font-size:13px}
 .wkm{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.wkm button{padding:6px 10px;border-radius:999px;font-size:13px;box-shadow:inset 0 0 0 1px var(--line)}.wkm button[aria-pressed="true"]{background:var(--fg);color:#fff;box-shadow:none}
 .wkh{font-size:12px;color:var(--fg2);margin-bottom:6px}
 .svc{border:0;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:6px;font-size:14px}.svc legend{font-weight:500;margin-bottom:4px}.svc small{color:var(--fg2);font-size:12px}
@@ -200,3 +201,14 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .ph img,.thumbs img{mix-blend-mode:multiply} /* white JPG backgrounds blend into the light stage */
 .models{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;padding:28px 16px 0;font-size:13px}.models a{color:var(--fg2)}
 .nap{text-align:center;font-size:12px;color:var(--fg2);padding:8px 16px 0}.nap a{color:inherit}
+
+/* shop-style recommendation cards under the product */
+.recgrid{margin:48px 0 24px}.recgrid h2{font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+.recgrid ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.rc{position:relative;display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:var(--r);padding:8px 8px 12px}
+.rc-ph{display:block;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--soft)}.rc-ph img{height:100%;object-fit:cover}
+.rc-ph.ico{display:grid;place-items:center;color:var(--fg2)}.rc-ph.ico svg,.rc-ph>svg{width:44px;height:44px;margin:auto;color:var(--fg2)}.rc-ph>svg{display:block;height:100%}
+.rc-n{font-size:14px;font-weight:500;line-height:1.3;padding-right:44px}.rc small{color:var(--fg2);font-size:12px}.rc-p{font-size:13px;color:var(--fg2)}
+.plus{position:absolute;right:10px;bottom:10px;width:36px;height:36px;border-radius:999px;background:var(--fg);color:#fff;font-size:22px;line-height:1;display:grid;place-items:center}
+.plus[aria-pressed="true"]{background:var(--ok);font-size:16px}
+@media (max-width:760px){.recgrid ul{grid-template-columns:1fr 1fr;gap:10px}}

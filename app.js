@@ -62,7 +62,8 @@ const addBtn = (it, cls = '') => `<button class="add ${cls}" type="button" data-
 // David, 4 Dec 2026: each extra day costs 10% less, down to 70% from day 4; over 5 days the client pays a week = the price of 5 days
 const RATE = [1, 0.9, 0.8, 0.7, 0.7];
 const upTo5 = n => RATE.slice(0, n).reduce((a, b) => a + b, 0);
-const WEEK_DAYS = upTo5(5);  // 4.1 days
+const WEEK_DAYS = upTo5(5);
+const PCT = '<svg class="pct" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 12l9-9h7a2 2 0 0 1 2 2v7l-9 9z"/><circle cx="16.5" cy="7.5" r="1.2"/><path d="M8.5 15.5l6-6"/></svg>';  // same as seo.py  // 4.1 days
 const billed = n => Math.round((Math.floor(n / 7) * WEEK_DAYS + (n % 7 > 5 ? WEEK_DAYS : upTo5(n % 7))) * 10) / 10;  // in day-prices
 console.assert([1, 2, 3, 4, 5, 6, 7, 8, 14].map(billed).join() === '1,1.9,2.7,3.4,4.1,4.1,4.1,5.1,8.2');
 const price = it => `<p class="price"><b>${eur(it.price)}</b> ${t('per_day')}${it.qty > 1 ? ` / ${tr('buc.')}` : ''}<span class="wk">${eur(Math.round(it.price * WEEK_DAYS))} ${t('per_week')}</span><small>${t('no_vat')}</small></p>`;
@@ -130,7 +131,8 @@ function detail() {
   const it = BY[document.body.dataset.id || new URLSearchParams(location.search).get('id')];
   if (!it) { main.innerHTML = `<p class="empty">${t('missing')} <a href="${home()}">${t('back')}</a></p>`; return; }
   const catName = DATA.categories.find(c => c.id === it.cat)?.name || '';
-  const rel = [...main.querySelectorAll('section.rel')].map(s => s.outerHTML).join('');  // static related links from seo.py (internal links for Google)
+  const rel = [...main.querySelectorAll('section.rel:not(.recgrid)')].map(s => s.outerHTML).join('');
+  const grid = main.querySelector('section.recgrid')?.outerHTML || '';  // shop-style cards under the product  // static related links from seo.py (internal links for Google)
   main.innerHTML = `<nav class="crumb"><a href="${home()}">${t('catalog')}</a> / <a href="${catURL(it.cat)}">${esc(tr(catName))}</a></nav>
   <div class="detail">
     <div class="gal">${photo(it, true)}${thumbs(it)}</div>
@@ -140,11 +142,11 @@ function detail() {
       ${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ''}
       <p class="avail">${busyOf(it.id).length ? t('busy', { s: spans(it.id) }) : t('free')}<small>${t('updated', { d: fmt(BUSY.updated) })}</small></p>
       <div class="buy">${price(it)}${addBtn(it)}</div>
-      <p class="disc">${t('disc')} <button type="button" class="lnk" data-week="${esc(it.id)}">${t('add_week')}</button></p>
+      <p class="disc">${PCT}<span>${t('disc')} <button type="button" class="lnk" data-week="${esc(it.id)}">${t('add_week')}</button></span></p>
       ${(it.contents || []).map(g => `<section class="box"><h2>${esc(tr(g.title))} <span>${g.list.length}</span></h2><ul>${g.list.map(l => `<li>${esc(tr(l))}</li>`).join('')}</ul></section>`).join('')}
       ${rel}
     </div>
-  </div>`;
+  </div>${grid}`;
 }
 
 // ---- cart
@@ -152,7 +154,10 @@ function detail() {
 function recFree() {
   const from = S.from || today(), to = S.to || S.from || today();
   const free = id => BY[id] && !clash(id, from, to);
-  document.querySelectorAll('section.rel').forEach(s => {
+  document.querySelectorAll('.recgrid .rc [data-add]').forEach(b => { b.closest('li').hidden = !free(b.dataset.add); });
+  const seen = new Set();  // tripod / cart: show only the first free one of each group
+  document.querySelectorAll('.recgrid .rc[data-grp]').forEach(li => { if (!li.hidden) { li.hidden = seen.has(li.dataset.grp); seen.add(li.dataset.grp); } });
+  document.querySelectorAll('section.rel:not(.recgrid)').forEach(s => {
     const all = s.querySelector('[data-addall]');
     s.querySelectorAll('li [data-add]').forEach(b => { b.closest('li').hidden = !all && !free(b.dataset.add); });
     s.hidden = all ? !all.dataset.addall.split(',').every(free) : s.querySelector('[data-add]') && ![...s.querySelectorAll('li')].some(li => !li.hidden);
@@ -167,8 +172,10 @@ function sync() {
   document.getElementById('barsum').innerHTML = `${t('products', { n: items.length })} · <b>${eur(total(items))}</b> ${t('per_day')}`;
   document.querySelectorAll('[data-add]').forEach(b => {
     const on = cart.includes(b.dataset.add);
-    b.setAttribute('aria-pressed', on); b.textContent = t(on ? 'in_cart' : 'add');
+    b.setAttribute('aria-pressed', on); b.textContent = b.classList.contains('plus') ? (on ? '✓' : '+') : t(on ? 'in_cart' : 'add');
   });
+  store('svc', SV);
+  document.querySelectorAll('[data-svc]').forEach(b => { const on = SV.includes(b.dataset.svc); b.setAttribute('aria-pressed', on); b.textContent = on ? '✓' : '+'; });
   document.querySelectorAll('[data-addall]').forEach(b => {
     const on = b.dataset.addall.split(',').every(i => cart.includes(i));
     b.setAttribute('aria-pressed', on); b.textContent = t(on ? 'all_in' : 'add_all');
@@ -212,14 +219,15 @@ function calHTML(items) {
   <div class="cg">${WEEK.map(w => `<i>${w}</i>`).join('')}${cells.join('')}</div>
   <div class="se"><div><small>${t('pickup')}</small><span>${fmt(S.from) || t('choose')}</span></div><div><small>${t('ret')}</small><span>${fmt(S.to) || t('choose')}</span></div></div>
   <div class="tot"><span>${t('total_day')} <b>${eur(sum)}</b></span>${nd ? `<span class="est">${t('days', { n: nd })}${b < nd ? ` · ${t('disc_amt', { x: '-' + eur(Math.round(sum * (nd - b))) })}` : ''} · <b>${eur(Math.round(sum * b))}</b></span>` : ''}<small>${t('no_vat')}${nd ? ', ' + t('estimate') : ''}</small></div>
-  <p class="disc">${t('disc')}</p>`;
+  <p class="disc">${PCT}<span>${t('disc')}</span></p>`;
 }
 
 // notes: also where clients ask for gear that is not on the site (it goes into the WhatsApp/e-mail text)
 // crew and transport (David, 4 Dec 2026): asked for in the request, € per day; focus & tech only with a Ronin 4D kit in the cart
+let SV = store('svc', undefined, '[]');  // crew/transport the client picked (checkboxes in the cart, "+" on the assistant card)
 const SVC = [{ id: 'ac1', p: 250 }, { id: 'ac2', p: 160 }, { id: 'ronin', p: 200, need: /^ronin-4d/ }, { id: 'transp', p: 100, fuel: true }];
 const svcLabel = v => `${t('svc_' + v.id)}: ${eur(v.p)} ${t('per_day')}${v.fuel ? ` + ${t('fuel')}` : ''}`;
-const svcHTML = () => `<fieldset class="svc"><legend>${t('services')}</legend>${SVC.filter(v => !v.need || cart.some(id => v.need.test(id))).map(v => `<label><input type="checkbox" name="svc" value="${v.id}"> ${esc(svcLabel(v))}</label>`).join('')}<small>${t('svc_hint')}</small></fieldset>`;
+const svcHTML = () => `<fieldset class="svc"><legend>${t('services')}</legend>${SVC.filter(v => !v.need || cart.some(id => v.need.test(id))).map(v => `<label><input type="checkbox" name="svc" value="${v.id}"${SV.includes(v.id) ? ' checked' : ''}> ${esc(svcLabel(v))}</label>`).join('')}<small>${t('svc_hint')}</small></fieldset>`;
 const svcOf = f => [...f.querySelectorAll('[name=svc]:checked')].map(c => svcLabel(SVC.find(v => v.id === c.value)));
 const note = () => `<label class="note">${t('details')}<textarea name="note" rows="2" placeholder="${esc(t('details_ph'))}"></textarea><small>${t('extra')}</small></label>`;
 
@@ -241,6 +249,7 @@ function openRequest() {
   <p class="quote"><a href="mailto:${esc(email)}" data-quote>${t('quote')}</a></p>`;
   const cal = () => { document.getElementById('cal').innerHTML = calHTML(chosen()); recFree(); };
   f.onchange = e => {
+    if (e.target.name === 'svc') { SV = [...f.querySelectorAll('[name=svc]:checked')].map(c => c.value); return sync(); }
     const id = e.target.dataset.q;
     if (!id) return;
     Q[id] = +e.target.value; sync();
@@ -300,6 +309,8 @@ header();
 document.addEventListener('click', e => {
   const add = e.target.closest('[data-add]')?.dataset.add;
   if (add) { cart = cart.includes(add) ? cart.filter(i => i !== add) : [...cart, add]; sync(); }
+  const sv = e.target.closest('[data-svc]')?.dataset.svc;  // assistant card: toggles the crew option in the cart
+  if (sv) { SV = SV.includes(sv) ? SV.filter(x => x !== sv) : [...SV, sv]; sync(); }
   const wk = e.target.closest('[data-week]')?.dataset.week;  // product page: add it and open the calendar in week mode
   if (wk) { if (!cart.includes(wk)) cart = [...cart, wk]; S.wk = Math.max(S.wk, 1); if (S.from) S.to = plus(S.from, S.wk * 7 - 1); sync(); openRequest(); }
   const all = e.target.closest('[data-addall]')?.dataset.addall;  // bundle: add whatever is missing
