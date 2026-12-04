@@ -59,7 +59,10 @@ console.assert(mounts({ specs: ['8K', 'DX / PL / E mount'] }).join() === 'DX,PL,
 const lensN = it => it.contents?.find(g => g.title === 'Lentile')?.list.length;
 const sub = it => esc([...(it.specs || []).map(tr), lensN(it) ? t('lenses', { n: lensN(it) }) : ''].filter(Boolean).join(' · '));
 const addBtn = (it, cls = '') => `<button class="add ${cls}" type="button" data-add="${esc(it.id)}" aria-pressed="${cart.includes(it.id)}">${t(cart.includes(it.id) ? 'in_cart' : 'add')}</button>`;
-const price = it => `<p class="price"><b>${eur(it.price)}</b> ${t('per_day')}${it.qty > 1 ? ` / ${tr('buc.')}` : ''}<small>${t('no_vat')}</small></p>`;
+const WEEK_DAYS = 3;  // a week is billed as 3 days (scula.rent price list 2026: weekly rate = 3 x daily rate)
+const billed = n => Math.floor(n / 7) * WEEK_DAYS + Math.min(n % 7, WEEK_DAYS);  // days 4-7 of every week are free
+console.assert([1, 3, 5, 7, 8, 10, 14].map(billed).join() === '1,3,3,3,4,6,6');
+const price = it => `<p class="price"><b>${eur(it.price)}</b> ${t('per_day')}${it.qty > 1 ? ` / ${tr('buc.')}` : ''}<span class="wk">${eur(it.price * WEEK_DAYS)} ${t('per_week')}</span><small>${t('no_vat')}</small></p>`;
 
 function header() {
   const alt = l => document.querySelector(`link[rel=alternate][hreflang="${l}"]`)?.getAttribute('href') || `${home(l)}`;
@@ -69,7 +72,7 @@ function header() {
   <button class="cartbtn" type="button" data-open>${t('cart')} <span class="n" id="n">0</span></button></div>
 </header>`);
   document.getElementById('lang').onchange = e => { remember(e.target.value); location.href = alt(e.target.value); };
-  document.body.insertAdjacentHTML('beforeend', `<footer><p>${t('footer')}</p><p>© ${new Date().getFullYear()} DMG FILM · <a href="https://davidmogan.com">davidmogan.com</a></p></footer>
+  document.body.insertAdjacentHTML('beforeend', `<footer><p>${t('footer')} ${t('disc')}</p><p>© ${new Date().getFullYear()} DMG FILM · <a href="https://davidmogan.com">davidmogan.com</a></p></footer>
 <div class="bar" id="bar" hidden><span id="barsum"></span><button type="button" data-open>${t('view_cart')}</button></div>
 <dialog id="dlg" aria-labelledby="dlgt"><form method="dialog" class="dlg" id="form"></form></dialog>`);
 }
@@ -134,6 +137,7 @@ function detail() {
       ${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ''}
       <p class="avail">${busyOf(it.id).length ? t('busy', { s: spans(it.id) }) : t('free')}<small>${t('updated', { d: fmt(BUSY.updated) })}</small></p>
       <div class="buy">${price(it)}${addBtn(it)}</div>
+      <p class="disc">${t('disc')} <button type="button" class="lnk" data-week="${esc(it.id)}">${t('add_week')}</button></p>
       ${(it.contents || []).map(g => `<section class="box"><h2>${esc(tr(g.title))} <span>${g.list.length}</span></h2><ul>${g.list.map(l => `<li>${esc(tr(l))}</li>`).join('')}</ul></section>`).join('')}
       ${rel}
     </div>
@@ -168,17 +172,21 @@ function sync() {
   });
 }
 
-function message(items, from, to, note) {
+function message(items, from, to, note, svc = []) {
+  const nd = days(from, to), b = billed(nd);
   return [t('msg_hello'), '',
     ...items.map(i => `- ${i.n > 1 ? `${i.n} x ` : ''}${i.name} (${eur(i.price)} ${t('per_day')}${i.n > 1 ? ` / ${t('pc')}` : ''})${i.stoc?.length ? ` [${i.stoc.join(', ')}]` : ''}`), '',
     `${t('pickup')}: ${fmt(from)}`, `${t('ret')}: ${fmt(to)}`,
     `${t('total_day')}: ${eur(total(items))}, ${t('no_vat')}`,
+    `${t('days', { n: nd })}, ${t('billed', { n: b })}: ${t('est_total')} ${eur(total(items) * b)}, ${t('no_vat')}`,
+    ...(svc.length ? ['', `${t('services')}:`, ...svc.map(x => `- ${x}`)] : []),
     ...(note ? ['', `${t('msg_note')}: ${note}`] : [])].join('\n');
 }
 
 // range calendar (after the reference shot): month grid, start/end in black circles, the days between on grey.
 // Past days and days when something in the cart is busy cannot be picked; a range cannot cross a busy day.
-const S = { from: '', to: '', m: null };
+const S = { from: '', to: '', m: null, wk: 0 };  // wk: 0 = pick days freely, 1-4 = a click picks that many whole weeks
+const plus = (d, k) => iso(new Date(new Date(d + 'T12:00').getTime() + k * 864e5));
 const iso = d => d.toLocaleDateString('sv');
 const days = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5) + 1;
 const WEEK = Array.from({ length: 7 }, (_, k) => new Date(2024, 0, 1 + k).toLocaleDateString(LOCALE[L], { weekday: 'short' }).replace('.', '')); // 1 Jan 2024 was a Monday
@@ -193,15 +201,23 @@ function calHTML(items) {
     return `<button type="button" data-d="${d}" class="${cls}"${off ? ' disabled' : ''} aria-label="${fmt(d)}${busy(d) ? ', ' + t('busy_w') : ''}"${d === S.from || d === S.to ? ' aria-pressed="true"' : ''}>${k + 1}</button>`;
   }));
   const month = m.toLocaleDateString(LOCALE[L], { month: 'long', year: 'numeric' });
-  const now = new Date(), sum = total(items), nd = S.from && S.to ? days(S.from, S.to) : 0;
+  const now = new Date(), sum = total(items), nd = S.from ? days(S.from, S.to || S.from) : 0, b = billed(nd);
   return `<div class="ch"><h3>${t('period')}</h3>${S.from ? `<button type="button" data-clear>${t('clear')}</button>` : ''}</div>
+  <div class="wkm" role="group" aria-label="${t('period')}">${[0, 1, 2, 3, 4].map(k => `<button type="button" data-wk="${k}" aria-pressed="${S.wk === k}">${k ? t('weeks', { n: k }) : t('mode_days')}</button>`).join('')}</div>
+  ${S.wk ? `<p class="wkh">${t('wk_hint', { n: S.wk * 7 })}</p>` : ''}
   <div class="cm"><button type="button" data-mv="-1" aria-label="${t('prev')}"${y * 12 + mo <= now.getFullYear() * 12 + now.getMonth() ? ' disabled' : ''}>‹</button><b>${month[0].toUpperCase() + month.slice(1)}</b><button type="button" data-mv="1" aria-label="${t('next')}">›</button></div>
   <div class="cg">${WEEK.map(w => `<i>${w}</i>`).join('')}${cells.join('')}</div>
   <div class="se"><div><small>${t('pickup')}</small><span>${fmt(S.from) || t('choose')}</span></div><div><small>${t('ret')}</small><span>${fmt(S.to) || t('choose')}</span></div></div>
-  <div class="tot"><span>${t('total_day')} <b>${eur(sum)}</b></span>${nd ? `<span class="est">${t('days', { n: nd })} · <b>${eur(sum * nd)}</b></span>` : ''}<small>${t('no_vat')}${nd ? ', ' + t('estimate') : ''}</small></div>`;
+  <div class="tot"><span>${t('total_day')} <b>${eur(sum)}</b></span>${nd ? `<span class="est">${t('days', { n: nd })}${b < nd ? ` · ${t('billed', { n: b })}` : ''} · <b>${eur(sum * b)}</b></span>` : ''}<small>${t('no_vat')}${nd ? ', ' + t('estimate') : ''}</small></div>
+  <p class="disc">${t('disc')}</p>`;
 }
 
 // notes: also where clients ask for gear that is not on the site (it goes into the WhatsApp/e-mail text)
+// crew and transport (David, 4 Dec 2026): asked for in the request, € per day; focus & tech only with a Ronin 4D kit in the cart
+const SVC = [{ id: 'ac1', p: 250 }, { id: 'ac2', p: 160 }, { id: 'ronin', p: 200, need: /^ronin-4d/ }, { id: 'transp', p: 100, fuel: true }];
+const svcLabel = v => `${t('svc_' + v.id)}: ${eur(v.p)} ${t('per_day')}${v.fuel ? ` + ${t('fuel')}` : ''}`;
+const svcHTML = () => `<fieldset class="svc"><legend>${t('services')}</legend>${SVC.filter(v => !v.need || cart.some(id => v.need.test(id))).map(v => `<label><input type="checkbox" name="svc" value="${v.id}"> ${esc(svcLabel(v))}</label>`).join('')}<small>${t('svc_hint')}</small></fieldset>`;
+const svcOf = f => [...f.querySelectorAll('[name=svc]:checked')].map(c => svcLabel(SVC.find(v => v.id === c.value)));
 const note = () => `<label class="note">${t('details')}<textarea name="note" rows="2" placeholder="${esc(t('details_ph'))}"></textarea><small>${t('extra')}</small></label>`;
 
 function openRequest() {
@@ -212,12 +228,13 @@ function openRequest() {
   f.innerHTML = `<div class="dh"><h2 id="dlgt">${t('cart')}</h2><button class="x" value="close" aria-label="${t('close')}">×</button></div>
   ${items.length ? `<ul class="lines">${items.map(i => `<li><span>${esc(tr(i.name))}${busyOf(i.id).length ? `<small>${t('busy_w')}: ${spans(i.id)}</small>` : ''}</span>${i.qty > 1 ? `<select data-q="${esc(i.id)}" aria-label="${t('qty')} ${esc(tr(i.name))}">${Array.from({ length: i.qty }, (_, k) => `<option${k + 1 === i.n ? ' selected' : ''}>${k + 1}</option>`).join('')}</select>` : ''}<b>${eur(i.price * i.n)}</b><button type="button" class="rm" data-rm="${esc(i.id)}" aria-label="${t('remove')} ${esc(tr(i.name))}">×</button></li>`).join('')}</ul>
   <div class="cal" id="cal">${calHTML(items)}</div>
+  ${svcHTML()}
   ${note()}
   <p class="hint">${t('hint')}</p>
   <p class="err" id="err" role="alert"></p>
   <div class="send">${wa ? `<button type="button" class="pri" data-send="wa">${t('wa')}</button>` : `<button type="button" class="pri" disabled>${t('wa_missing')}</button>`}
   <button type="button" data-send="mail">${t('mail')}</button></div>`
-    : `<p class="empty">${t('empty')}</p>${note()}`}
+    : `<p class="empty">${t('empty')}</p>${svcHTML()}${note()}`}
   <p class="quote"><a href="mailto:${esc(email)}" data-quote>${t('quote')}</a></p>`;
   const cal = () => { document.getElementById('cal').innerHTML = calHTML(chosen()); recFree(); };
   f.onchange = e => {
@@ -234,9 +251,20 @@ function openRequest() {
     const mv = e.target.closest('[data-mv]')?.dataset.mv;
     if (mv) { S.m = new Date(S.m.getFullYear(), S.m.getMonth() + +mv, 1); return cal(); }
     if (e.target.closest('[data-clear]')) { S.from = S.to = ''; err.textContent = ''; return cal(); }
+    const wk = e.target.closest('[data-wk]')?.dataset.wk;
+    if (wk !== undefined) {
+      S.wk = +wk; err.textContent = '';
+      if (S.wk && S.from) { const end = plus(S.from, S.wk * 7 - 1); if (chosen().some(i => clash(i.id, S.from, end))) err.textContent = t('err_cross'); else S.to = end; }
+      return cal();
+    }
     const d = e.target.closest('[data-d]')?.dataset.d;
     if (d) {
       err.textContent = '';
+      if (S.wk) {
+        const end = plus(d, S.wk * 7 - 1);
+        if (chosen().some(i => clash(i.id, d, end))) { err.textContent = t('err_cross'); return; }
+        S.from = d; S.to = end; return cal();
+      }
       if (!S.from || S.to || d < S.from) { S.from = d; S.to = ''; }
       else if (chosen().some(i => clash(i.id, S.from, d))) { S.from = d; err.textContent = t('err_cross'); }
       else S.to = d;
@@ -246,6 +274,7 @@ function openRequest() {
       e.preventDefault();
       const body = [t('quote_hello'), '', ...chosen().map(i => `- ${i.n > 1 ? `${i.n} x ` : ''}${i.name}`),
         ...(S.from ? ['', `${t('pickup')}: ${fmt(S.from)}`, `${t('ret')}: ${fmt(S.to || S.from)}`] : []),
+        ...(svcOf(f).length ? ['', `${t('services')}:`, ...svcOf(f).map(x => `- ${x}`)] : []),
         ...(f.note?.value.trim() ? ['', `${t('msg_note')}: ${f.note.value.trim()}`] : [])].join('\n');
       location.href = `mailto:${email}?subject=${encodeURIComponent(t('quote_subject'))}&body=${encodeURIComponent(body)}`;
       return;
@@ -257,7 +286,7 @@ function openRequest() {
     const taken = chosen().filter(i => clash(i.id, from, to));
     if (taken.length) { err.textContent = t('err_taken', { x: taken.map(i => tr(i.name)).join(', ') }); return; }
     err.textContent = '';
-    const text = message(chosen(), from, to, f.note.value.trim());
+    const text = message(chosen(), from, to, f.note.value.trim(), svcOf(f));
     if (how === 'wa') open(`https://wa.me/${wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     else location.href = `mailto:${email}?subject=${encodeURIComponent(t('subject'))}&body=${encodeURIComponent(text)}`;
   };
@@ -268,6 +297,8 @@ header();
 document.addEventListener('click', e => {
   const add = e.target.closest('[data-add]')?.dataset.add;
   if (add) { cart = cart.includes(add) ? cart.filter(i => i !== add) : [...cart, add]; sync(); }
+  const wk = e.target.closest('[data-week]')?.dataset.week;  // product page: add it and open the calendar in week mode
+  if (wk) { if (!cart.includes(wk)) cart = [...cart, wk]; S.wk = Math.max(S.wk, 1); if (S.from) S.to = plus(S.from, S.wk * 7 - 1); sync(); openRequest(); }
   const all = e.target.closest('[data-addall]')?.dataset.addall;  // bundle: add whatever is missing
   if (all) { cart = [...cart, ...all.split(',').filter(i => BY[i] && !cart.includes(i))]; sync(); }
   if (e.target.closest('[data-open]')) openRequest();
