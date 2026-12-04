@@ -232,6 +232,12 @@
   "rucsac-pgytech-ronin-4d": [
    "ronin-4d-2",
    "ronin-4d-advanced-1"
+  ],
+  "mattebox-tilta-nd": [
+   "nisi-nd-variabil-mattebox"
+  ],
+  "nisi-nd-variabil-mattebox": [
+   "mattebox-tilta-nd"
   ]
  },
  "bundles": [

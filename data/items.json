@@ -558,6 +558,17 @@
    "slug": "mattebox-tilta-nd-variabil"
   },
   {
+   "id": "nisi-nd-variabil-mattebox",
+   "cat": "filtre",
+   "price": 5,
+   "name": "ND variabil NiSi pentru mattebox mare",
+   "specs": [],
+   "contents": [],
+   "stoc": [
+    "EQ-127"
+   ]
+  },
+  {
    "id": "sumo-19",
    "cat": "monitoare",
    "price": 30,
@@ -678,6 +689,15 @@
    "imgs": [
     "img/p/tilta-ring-grip.webp"
    ]
+  },
+  {
+   "id": "tilta-handheld-kit",
+   "cat": "suport",
+   "price": 10,
+   "name": "Kit Tilta handheld",
+   "specs": [],
+   "contents": [],
+   "stoc": []
   },
   {
    "id": "tilta-ct12",
