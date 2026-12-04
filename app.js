@@ -59,10 +59,13 @@ console.assert(mounts({ specs: ['8K', 'DX / PL / E mount'] }).join() === 'DX,PL,
 const lensN = it => it.contents?.find(g => g.title === 'Lentile')?.list.length;
 const sub = it => esc([...(it.specs || []).map(tr), lensN(it) ? t('lenses', { n: lensN(it) }) : ''].filter(Boolean).join(' · '));
 const addBtn = (it, cls = '') => `<button class="add ${cls}" type="button" data-add="${esc(it.id)}" aria-pressed="${cart.includes(it.id)}">${t(cart.includes(it.id) ? 'in_cart' : 'add')}</button>`;
-const WEEK_DAYS = 3;  // a week is billed as 3 days (scula.rent price list 2026: weekly rate = 3 x daily rate)
-const billed = n => Math.floor(n / 7) * WEEK_DAYS + Math.min(n % 7, WEEK_DAYS);  // days 4-7 of every week are free
-console.assert([1, 3, 5, 7, 8, 10, 14].map(billed).join() === '1,3,3,3,4,6,6');
-const price = it => `<p class="price"><b>${eur(it.price)}</b> ${t('per_day')}${it.qty > 1 ? ` / ${tr('buc.')}` : ''}<span class="wk">${eur(it.price * WEEK_DAYS)} ${t('per_week')}</span><small>${t('no_vat')}</small></p>`;
+// David, 4 Dec 2026: each extra day costs 10% less, down to 70% from day 4; over 5 days the client pays a week = the price of 5 days
+const RATE = [1, 0.9, 0.8, 0.7, 0.7];
+const upTo5 = n => RATE.slice(0, n).reduce((a, b) => a + b, 0);
+const WEEK_DAYS = upTo5(5);  // 4.1 days
+const billed = n => Math.round((Math.floor(n / 7) * WEEK_DAYS + (n % 7 > 5 ? WEEK_DAYS : upTo5(n % 7))) * 10) / 10;  // in day-prices
+console.assert([1, 2, 3, 4, 5, 6, 7, 8, 14].map(billed).join() === '1,1.9,2.7,3.4,4.1,4.1,4.1,5.1,8.2');
+const price = it => `<p class="price"><b>${eur(it.price)}</b> ${t('per_day')}${it.qty > 1 ? ` / ${tr('buc.')}` : ''}<span class="wk">${eur(Math.round(it.price * WEEK_DAYS))} ${t('per_week')}</span><small>${t('no_vat')}</small></p>`;
 
 function header() {
   const alt = l => document.querySelector(`link[rel=alternate][hreflang="${l}"]`)?.getAttribute('href') || `${home(l)}`;
@@ -178,7 +181,7 @@ function message(items, from, to, note, svc = []) {
     ...items.map(i => `- ${i.n > 1 ? `${i.n} x ` : ''}${i.name} (${eur(i.price)} ${t('per_day')}${i.n > 1 ? ` / ${t('pc')}` : ''})${i.stoc?.length ? ` [${i.stoc.join(', ')}]` : ''}`), '',
     `${t('pickup')}: ${fmt(from)}`, `${t('ret')}: ${fmt(to)}`,
     `${t('total_day')}: ${eur(total(items))}, ${t('no_vat')}`,
-    `${t('days', { n: nd })}, ${t('billed', { n: b })}: ${t('est_total')} ${eur(total(items) * b)}, ${t('no_vat')}`,
+    `${t('days', { n: nd })}: ${t('est_total')} ${eur(Math.round(total(items) * b))}, ${t('no_vat')}${b < nd ? ` (${t('disc_amt', { x: eur(Math.round(total(items) * (nd - b))) })})` : ''}`,
     ...(svc.length ? ['', `${t('services')}:`, ...svc.map(x => `- ${x}`)] : []),
     ...(note ? ['', `${t('msg_note')}: ${note}`] : [])].join('\n');
 }
@@ -208,7 +211,7 @@ function calHTML(items) {
   <div class="cm"><button type="button" data-mv="-1" aria-label="${t('prev')}"${y * 12 + mo <= now.getFullYear() * 12 + now.getMonth() ? ' disabled' : ''}>‹</button><b>${month[0].toUpperCase() + month.slice(1)}</b><button type="button" data-mv="1" aria-label="${t('next')}">›</button></div>
   <div class="cg">${WEEK.map(w => `<i>${w}</i>`).join('')}${cells.join('')}</div>
   <div class="se"><div><small>${t('pickup')}</small><span>${fmt(S.from) || t('choose')}</span></div><div><small>${t('ret')}</small><span>${fmt(S.to) || t('choose')}</span></div></div>
-  <div class="tot"><span>${t('total_day')} <b>${eur(sum)}</b></span>${nd ? `<span class="est">${t('days', { n: nd })}${b < nd ? ` · ${t('billed', { n: b })}` : ''} · <b>${eur(sum * b)}</b></span>` : ''}<small>${t('no_vat')}${nd ? ', ' + t('estimate') : ''}</small></div>
+  <div class="tot"><span>${t('total_day')} <b>${eur(sum)}</b></span>${nd ? `<span class="est">${t('days', { n: nd })}${b < nd ? ` · ${t('disc_amt', { x: '-' + eur(Math.round(sum * (nd - b))) })}` : ''} · <b>${eur(Math.round(sum * b))}</b></span>` : ''}<small>${t('no_vat')}${nd ? ', ' + t('estimate') : ''}</small></div>
   <p class="disc">${t('disc')}</p>`;
 }
 
