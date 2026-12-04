@@ -393,6 +393,18 @@
    ]
   },
   {
+   "id": "dzofilm-pl-e",
+   "cat": "lentile",
+   "price": 5,
+   "img": "img/p/dzofilm-pl-e.webp",
+   "name": "Adaptor DZOFILM PL - Sony E",
+   "specs": [],
+   "contents": [],
+   "stoc": [
+    "EQ-085"
+   ]
+  },
+  {
    "id": "dzo-koop-filter",
    "cat": "filtre",
    "price": 15,
@@ -694,6 +706,7 @@
    "id": "tilta-handheld-kit",
    "cat": "suport",
    "price": 10,
+   "img": "img/p/tilta-handheld-kit.webp",
    "name": "Kit Tilta handheld",
    "specs": [],
    "contents": [],
@@ -807,6 +820,29 @@
    "contents": [],
    "stoc": [
     "EQ-082"
+   ]
+  },
+  {
+   "id": "aputure-ls-60x",
+   "cat": "lumini",
+   "price": 10,
+   "name": "Aputure LS 60x Bi-Color",
+   "specs": [],
+   "contents": [],
+   "stoc": [
+    "EQ-083"
+   ]
+  },
+  {
+   "id": "ulanzi-fm01",
+   "cat": "lumini",
+   "price": 5,
+   "img": "img/p/ulanzi-fm01.webp",
+   "name": "Aparat de fum portabil Ulanzi FM01",
+   "specs": [],
+   "contents": [],
+   "stoc": [
+    "EQ-098"
    ]
   },
   {
