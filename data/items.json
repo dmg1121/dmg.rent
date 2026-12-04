@@ -711,7 +711,9 @@
    "name": "Kit Tilta handheld",
    "specs": [],
    "contents": [],
-   "stoc": []
+   "stoc": [
+    "EQ-096"
+   ]
   },
   {
    "id": "tilta-ct12",
