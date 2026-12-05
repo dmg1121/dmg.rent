@@ -127,6 +127,7 @@ function catalogue() {
       const its = shown.filter(i => i.cat === c.id);
       return its.length ? `<section class="cat"><h2><a href="${catURL(c.id)}">${esc(tr(c.name))}</a></h2><div class="grid">${its.map(card).join('')}</div></section>` : '';
     }).join('') || `<p class="empty">${t('none')}</p>`;
+    document.querySelectorAll('#list img').forEach((im, k) => { if (k < 4) { im.loading = 'eager'; if (!k) im.fetchPriority = 'high'; } }); // first row is above the fold: no lazy load (LCP)
     document.getElementById('list').insertAdjacentHTML('beforeend', `<p class="more">${t('extra_cat')} <button type="button" data-open>${t('view_cart')}</button></p>`);
   };
   q.oninput = so.onchange = mo.onchange = draw;
